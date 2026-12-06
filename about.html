@@ -39,6 +39,7 @@
         .navbar {
             background: rgba(8, 17, 35, 0.95);
             backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             border-bottom: 1px solid var(--border);
             position: sticky;
             top: 0;
@@ -52,6 +53,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 1rem;
         }
 
         .nav-logo {
@@ -75,6 +77,7 @@
         .nav-links {
             list-style: none;
             display: flex;
+            align-items: center;
             gap: 15px;
         }
 
@@ -86,11 +89,99 @@
             padding: 6px 12px;
             border-radius: 6px;
             transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
         }
 
-        .nav-links a:hover, .nav-links a.active {
+        .nav-links > li > a:hover,
+        .nav-links > li > a.active {
             color: var(--livery-gold);
             background: rgba(197, 155, 39, 0.1);
+        }
+
+        .nav-dropdown {
+            position: relative;
+        }
+
+        .nav-dropdown-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border: none;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 0.95rem;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.2s ease;
+        }
+
+        .nav-dropdown-btn:hover,
+        .nav-dropdown.open .nav-dropdown-btn {
+            color: var(--livery-gold);
+            background: rgba(197, 155, 39, 0.1);
+        }
+
+        .nav-dropdown-btn .fa-chevron-down {
+            font-size: 0.75rem;
+            transition: transform 0.2s ease;
+        }
+
+        .nav-dropdown.open .nav-dropdown-btn .fa-chevron-down {
+            transform: rotate(180deg);
+        }
+
+        .nav-dropdown-menu {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: calc(100% + 8px);
+            min-width: 210px;
+            background: #050b18;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 6px;
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.7);
+            z-index: 1100;
+        }
+
+        .nav-dropdown.open .nav-dropdown-menu {
+            display: block;
+        }
+
+        .nav-dropdown-menu a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            color: var(--text);
+            font-size: 0.9rem;
+            width: 100%;
+        }
+
+        .nav-dropdown-menu a i {
+            color: var(--livery-gold);
+            width: 16px;
+            text-align: center;
+        }
+
+        .nav-dropdown-menu a:hover {
+            background: rgba(197, 155, 39, 0.14);
+            color: var(--livery-gold);
+        }
+
+        @media (hover: hover) {
+            .nav-dropdown:hover .nav-dropdown-menu {
+                display: block;
+            }
+            .nav-dropdown:hover .nav-dropdown-btn .fa-chevron-down {
+                transform: rotate(180deg);
+            }
         }
 
         header { padding: 0 0 1.5rem 0; text-align: center; width: 100%; }
@@ -124,6 +215,23 @@
         .vatsim-badge img { height: 45px; width: auto; opacity: 0.95; }
         .footer-links { font-size: 0.9rem; color: var(--text-muted); margin-top: 1rem; }
         .footer-links a { color: var(--livery-gold); text-decoration: underline; margin: 0 12px; font-weight: 600; }
+
+        @media (max-width: 768px) {
+            .nav-container {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 8px;
+            }
+            .nav-links a,
+            .nav-dropdown-btn {
+                font-size: 0.85rem;
+                padding: 4px 8px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -137,10 +245,29 @@
             <ul class="nav-links">
                 <li><a href="index.html">Startseite</a></li>
                 <li><a href="about.html" class="active">Über uns</a></li>
-                <li><a href="fleet.html">Flotte & Liveries</a></li>
-                <li><a href="join.html">Pilot Guide</a></li>
-                <li><a href="https://newsky.app/airline/ehz/info" target="_blank">NewSky</a></li>
-                <li><a href="https://discord.gg/ZUcU548fGs" target="_blank">Discord</a></li>
+                <li><a href="fleet.html">Flotte &amp; Liveries</a></li>
+                <li><a href="radar.html">Live Radar</a></li>
+                <li><a href="join.html">Join</a></li>
+                <li class="nav-dropdown" id="ehzOpsNavDropdown">
+                    <button type="button" class="nav-dropdown-btn" aria-expanded="false" aria-haspopup="true">
+                        <span>Flight Operations</span>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </button>
+                    <div class="nav-dropdown-menu" role="menu">
+                        <a href="crew.html" role="menuitem">
+                            <i class="fa-solid fa-users-gear"></i>
+                            <span>Crew Area</span>
+                        </a>
+                        <a href="https://newsky.app/airline/ehz/info" target="_blank" rel="noopener noreferrer" role="menuitem">
+                            <i class="fa-solid fa-plane"></i>
+                            <span>NewSky</span>
+                        </a>
+                        <a href="https://discord.gg/ZUcU548fGs" target="_blank" rel="noopener noreferrer" role="menuitem">
+                            <i class="fa-brands fa-discord"></i>
+                            <span>Discord</span>
+                        </a>
+                    </div>
+                </li>
             </ul>
         </div>
     </nav>
@@ -157,7 +284,8 @@
             </p> 
             <p>
                 Wir wollten eine Plattform schaffen, die bisherige, altbekannte Strukturen einer virtuellen Airline bricht. Auch wenn es natürlich Personen braucht, die sich um die Administration von Servern oder Flugverwaltung kümmern, so gibt es bei uns keinen klassischen Staff. 
-                Jeder Pilot ist mit jedem Piloten gleichgestellt, Ideen zur Verbesserung werden gemeinsam besprochen und demokratisch beschlossen. 
+                Jeder Pilot ist mit jedem Piloten gleichgestellt, Ideen zur Verbesserung werden gemeinsam besprochen und demokratisch beschlossen.
+            </p>
             
             <h2>Unsere Vision</h2>
             <p>
@@ -166,7 +294,7 @@
                 herausfordernden Anflügen und Airports.
             </p>
 
-            <h2>Warum VATSIM & NewSky?</h2>
+            <h2>Warum VATSIM &amp; NewSky?</h2>
             <p>
                 Derzeit sind wir noch kein offizieller Partner im Netzwerk von VATSIM, dennoch fliegen wir im weltweit größten Online-Flugsicherungsnetzwerk. Über unsere Anbindung an NewSky verwalten wir unser Flugnetzwerk, Routen und Statistiken, um euren Flügen das gewisse Etwas zu verleihen.
                 Selbstverständlich ist das Fliegen auf den VATSIM-Servern keine Pflicht, wir freuen uns auch über jeden Piloten, der Offline unterwegs ist.
@@ -176,7 +304,7 @@
 
     <footer>
         <div class="vatsim-section">
-            <span class="vatsim-label">Bald auch offizieller Partner im VATSIM-Netzwerk</span>
+            <span class="vatsim-label">Bald auch offiziell als Partner im VATSIM-Netzwerk</span>
             <div class="vatsim-badge">
                 <a href="https://www.vatsim.net" target="_blank"><img src="vatsim-logo.png" alt="VATSIM Logo"></a>
             </div>
@@ -186,6 +314,33 @@
             <p style="margin-top: 0.5rem;"><a href="datenschutz.html">Datenschutz</a> • <a href="impressum.html">Impressum</a></p>
         </div>
     </footer>
+
+    <script>
+        (function () {
+            const dropdown = document.getElementById("ehzOpsNavDropdown");
+            const button = dropdown.querySelector(".nav-dropdown-btn");
+
+            button.addEventListener("click", function (event) {
+                event.stopPropagation();
+                const isOpen = dropdown.classList.toggle("open");
+                button.setAttribute("aria-expanded", String(isOpen));
+            });
+
+            document.addEventListener("click", function (event) {
+                if (!dropdown.contains(event.target)) {
+                    dropdown.classList.remove("open");
+                    button.setAttribute("aria-expanded", "false");
+                }
+            });
+
+            document.addEventListener("keydown", function (event) {
+                if (event.key === "Escape") {
+                    dropdown.classList.remove("open");
+                    button.setAttribute("aria-expanded", "false");
+                }
+            });
+        })();
+    </script>
 
 </body>
 </html>
