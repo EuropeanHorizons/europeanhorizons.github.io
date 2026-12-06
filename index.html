@@ -293,6 +293,7 @@
             border: 1px solid rgba(255, 255, 255, 0.1);
         }
 
+        .btn-join,
         .btn-newsky {
             background: linear-gradient(135deg, var(--livery-gold), var(--livery-gold-hover));
             color: var(--livery-blue);
@@ -300,6 +301,7 @@
             font-weight: 700;
         }
 
+        .btn-join:hover,
         .btn-newsky:hover {
             background: linear-gradient(135deg, var(--livery-gold-hover), #ecd163);
             transform: translateY(-2px);
@@ -413,13 +415,13 @@
                         <i class="fa-solid fa-chevron-down"></i>
                     </button>
                     <div class="nav-dropdown-menu" role="menu">
+                        <a href="join.html" role="menuitem">
+                            <i class="fa-solid fa-user-plus"></i>
+                            <span>Join / Registrierung</span>
+                        </a>
                         <a href="crew.html" role="menuitem">
                             <i class="fa-solid fa-users-gear"></i>
                             <span>Crew Area</span>
-                        </a>
-                        <a href="join.html" role="menuitem">
-                            <i class="fa-solid fa-book-open"></i>
-                            <span>Pilot Guide</span>
                         </a>
                         <a href="https://newsky.app/airline/ehz/info" target="_blank" rel="noopener noreferrer" role="menuitem">
                             <i class="fa-solid fa-plane"></i>
@@ -461,6 +463,11 @@
             </p>
 
             <div class="btn-group">
+                <!-- Join Button zur Registrierung auf join.html -->
+                <a href="join.html" class="btn btn-join">
+                    <i class="fa-solid fa-user-plus"></i> Join Airline
+                </a>
+
                 <!-- NewSky Link -->
                 <a href="https://newsky.app/airline/ehz/info" target="_blank" class="btn btn-newsky">
                     <i class="fa-solid fa-plane"></i> NewSky Pilotenzentrum
@@ -522,3 +529,4 @@
 
 </body>
 </html>
+```[cite: 1]
