@@ -52,6 +52,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 1rem;
         }
 
         .nav-logo {
@@ -65,9 +66,116 @@
         }
 
         .nav-logo img { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--livery-gold); object-fit: cover; }
-        .nav-links { list-style: none; display: flex; gap: 15px; }
-        .nav-links a { color: var(--text-muted); text-decoration: none; font-weight: 600; font-size: 0.95rem; padding: 6px 12px; border-radius: 6px; transition: all 0.2s ease; }
-        .nav-links a:hover, .nav-links a.active { color: var(--livery-gold); background: rgba(197, 155, 39, 0.1); }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            padding: 6px 12px;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-links > li > a:hover,
+        .nav-links > li > a.active {
+            color: var(--livery-gold);
+            background: rgba(197, 155, 39, 0.1);
+        }
+
+        .nav-dropdown {
+            position: relative;
+        }
+
+        .nav-dropdown-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border: none;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 0.95rem;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.2s ease;
+        }
+
+        .nav-dropdown-btn:hover,
+        .nav-dropdown.open .nav-dropdown-btn {
+            color: var(--livery-gold);
+            background: rgba(197, 155, 39, 0.1);
+        }
+
+        .nav-dropdown-btn .fa-chevron-down {
+            font-size: 0.75rem;
+            transition: transform 0.2s ease;
+        }
+
+        .nav-dropdown.open .nav-dropdown-btn .fa-chevron-down {
+            transform: rotate(180deg);
+        }
+
+        .nav-dropdown-menu {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: calc(100% + 8px);
+            min-width: 210px;
+            background: #050b18;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 6px;
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.7);
+            z-index: 1100;
+        }
+
+        .nav-dropdown.open .nav-dropdown-menu {
+            display: block;
+        }
+
+        .nav-dropdown-menu a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            color: var(--text);
+            font-size: 0.9rem;
+            width: 100%;
+        }
+
+        .nav-dropdown-menu a i {
+            color: var(--livery-gold);
+            width: 16px;
+            text-align: center;
+        }
+
+        .nav-dropdown-menu a:hover {
+            background: rgba(197, 155, 39, 0.14);
+            color: var(--livery-gold);
+        }
+
+        @media (hover: hover) {
+            .nav-dropdown:hover .nav-dropdown-menu {
+                display: block;
+            }
+            .nav-dropdown:hover .nav-dropdown-btn .fa-chevron-down {
+                transform: rotate(180deg);
+            }
+        }
 
         header { padding: 0 0 1.5rem 0; text-align: center; width: 100%; }
         .header-banner { width: 100%; max-height: 280px; object-fit: cover; display: block; box-shadow: 0 10px 30px rgba(0,0,0,0.7); }
@@ -285,7 +393,8 @@
         @media (max-width: 768px) {
             .nav-container { flex-direction: column; gap: 12px; }
             .nav-links { flex-wrap: wrap; justify-content: center; gap: 8px; }
-            .nav-links a { font-size: 0.85rem; padding: 4px 8px; }
+            .nav-links a,
+            .nav-dropdown-btn { font-size: 0.85rem; padding: 4px 8px; }
         }
     </style>
 </head>
@@ -300,10 +409,29 @@
             <ul class="nav-links">
                 <li><a href="index.html">Startseite</a></li>
                 <li><a href="about.html">Über uns</a></li>
-                <li><a href="fleet.html" class="active">Flotte & Liveries</a></li>
-                <li><a href="join.html">Pilot Guide</a></li>
-                <li><a href="https://newsky.app/airline/ehz/info" target="_blank">NewSky</a></li>
-                <li><a href="https://discord.gg/ZUcU548fGs" target="_blank">Discord</a></li>
+                <li><a href="fleet.html" class="active">Flotte &amp; Liveries</a></li>
+                <li><a href="radar.html">Live Radar</a></li>
+                <li><a href="join.html">Join</a></li>
+                <li class="nav-dropdown" id="ehzOpsNavDropdown">
+                    <button type="button" class="nav-dropdown-btn" aria-expanded="false" aria-haspopup="true">
+                        <span>Flight Operations</span>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </button>
+                    <div class="nav-dropdown-menu" role="menu">
+                        <a href="crew.html" role="menuitem">
+                            <i class="fa-solid fa-users-gear"></i>
+                            <span>Crew Area</span>
+                        </a>
+                        <a href="https://newsky.app/airline/ehz/info" target="_blank" rel="noopener noreferrer" role="menuitem">
+                            <i class="fa-solid fa-plane"></i>
+                            <span>NewSky</span>
+                        </a>
+                        <a href="https://discord.gg/ZUcU548fGs" target="_blank" rel="noopener noreferrer" role="menuitem">
+                            <i class="fa-brands fa-discord"></i>
+                            <span>Discord</span>
+                        </a>
+                    </div>
+                </li>
             </ul>
         </div>
     </nav>
@@ -314,7 +442,7 @@
 
     <main>
         <div class="card">
-            <h1>Unsere Flotte & Liveries</h1>
+            <h1>Unsere Flotte &amp; Liveries</h1>
             <p class="intro">
                 Wähle eine Kategorie aus, um die jeweiligen Flugzeugmuster einzusehen. Mit einem Klick auf das gewünschte Modell gelangst du direkt zum Download auf Flightsim.to.
             </p>
@@ -342,7 +470,7 @@
                 <div class="fleet-grid">
                     
                     <!-- Airbus A319 -->
-                    <a href="https://flightsim.to/addon/116817/fenix-a319-european-horizons" target="_blank" class="fleet-item">
+                    <a href="https://flightsim.to/addon/116817/fenix-a319-european-horizons" target="_blank" rel="noopener noreferrer" class="fleet-item">
                         <div>
                             <div class="fleet-header">
                                 <h3>Airbus A319</h3>
@@ -354,7 +482,7 @@
                     </a>
 
                     <!-- Airbus A320 -->
-                    <a href="https://flightsim.to/addon/116811/fenix-a320-european-horizons" target="_blank" class="fleet-item">
+                    <a href="https://flightsim.to/addon/116811/fenix-a320-european-horizons" target="_blank" rel="noopener noreferrer" class="fleet-item">
                         <div>
                             <div class="fleet-header">
                                 <h3>Airbus A320</h3>
@@ -366,7 +494,7 @@
                     </a>
 
                     <!-- Airbus A321 -->
-                    <a href="https://flightsim.to/addon/116832/fenix-airbus-a321-european-horizons" target="_blank" class="fleet-item">
+                    <a href="https://flightsim.to/addon/116832/fenix-airbus-a321-european-horizons" target="_blank" rel="noopener noreferrer" class="fleet-item">
                         <div>
                             <div class="fleet-header">
                                 <h3>Airbus A321</h3>
@@ -378,7 +506,7 @@
                     </a>
 
                     <!-- Airbus A350-900 -->
-                    <a href="https://flightsim.to/de/DEIN-LINK-HIER" target="_blank" class="fleet-item">
+                    <a href="https://flightsim.to/de/DEIN-LINK-HIER" target="_blank" rel="noopener noreferrer" class="fleet-item">
                         <div>
                             <div class="fleet-header">
                                 <h3>Airbus A350-900</h3>
@@ -390,7 +518,7 @@
                     </a>
 
                     <!-- Airbus A380-800 -->
-                    <a href="https://flightsim.to/de/DEIN-LINK-HIER" target="_blank" class="fleet-item">
+                    <a href="https://flightsim.to/de/DEIN-LINK-HIER" target="_blank" rel="noopener noreferrer" class="fleet-item">
                         <div>
                             <div class="fleet-header">
                                 <h3>Airbus A380-800</h3>
@@ -410,7 +538,7 @@
                 <div class="fleet-grid">
                     
                     <!-- Boeing 737-700 -->
-                    <a href="https://flightsim.to/de/DEIN-LINK-HIER" target="_blank" class="fleet-item">
+                    <a href="https://flightsim.to/de/DEIN-LINK-HIER" target="_blank" rel="noopener noreferrer" class="fleet-item">
                         <div>
                             <div class="fleet-header">
                                 <h3>Boeing 737-700</h3>
@@ -422,7 +550,7 @@
                     </a>
 
                     <!-- Boeing 737-800 -->
-                    <a href="https://flightsim.to/de/DEIN-LINK-HIER" target="_blank" class="fleet-item">
+                    <a href="https://flightsim.to/de/DEIN-LINK-HIER" target="_blank" rel="noopener noreferrer" class="fleet-item">
                         <div>
                             <div class="fleet-header">
                                 <h3>Boeing 737-800</h3>
@@ -434,7 +562,7 @@
                     </a>
 
                     <!-- Boeing 777-200 -->
-                    <a href="https://flightsim.to/de/DEIN-LINK-HIER" target="_blank" class="fleet-item">
+                    <a href="https://flightsim.to/de/DEIN-LINK-HIER" target="_blank" rel="noopener noreferrer" class="fleet-item">
                         <div>
                             <div class="fleet-header">
                                 <h3>Boeing 777-200</h3>
@@ -446,7 +574,7 @@
                     </a>
 
                     <!-- Boeing 777-300 -->
-                    <a href="https://flightsim.to/de/DEIN-LINK-HIER" target="_blank" class="fleet-item">
+                    <a href="https://flightsim.to/de/DEIN-LINK-HIER" target="_blank" rel="noopener noreferrer" class="fleet-item">
                         <div>
                             <div class="fleet-header">
                                 <h3>Boeing 777-300</h3>
@@ -458,7 +586,7 @@
                     </a>
 
                     <!-- Boeing 777-200F -->
-                    <a href="https://flightsim.to/de/DEIN-LINK-HIER" target="_blank" class="fleet-item">
+                    <a href="https://flightsim.to/de/DEIN-LINK-HIER" target="_blank" rel="noopener noreferrer" class="fleet-item">
                         <div>
                             <div class="fleet-header">
                                 <h3>Boeing 777-200F</h3>
@@ -495,7 +623,7 @@
         <div class="vatsim-section">
             <span class="vatsim-label">Bald auch offiziell als Partner im VATSIM-Netzwerk</span>
             <div class="vatsim-badge">
-                <a href="https://www.vatsim.net" target="_blank" title="VATSIM.net besuchen">
+                <a href="https://www.vatsim.net" target="_blank" rel="noopener noreferrer" title="VATSIM.net besuchen">
                     <img src="vatsim-logo.png" alt="VATSIM Logo">
                 </a>
             </div>
@@ -510,8 +638,33 @@
         </div>
     </footer>
 
-    <!-- JavaScript für die interaktiven Kategorien -->
+    <!-- JavaScript für Navigation-Dropdown & interaktive Kategorien -->
     <script>
+        (function () {
+            const dropdown = document.getElementById("ehzOpsNavDropdown");
+            const button = dropdown.querySelector(".nav-dropdown-btn");
+
+            button.addEventListener("click", function (event) {
+                event.stopPropagation();
+                const isOpen = dropdown.classList.toggle("open");
+                button.setAttribute("aria-expanded", String(isOpen));
+            });
+
+            document.addEventListener("click", function (event) {
+                if (!dropdown.contains(event.target)) {
+                    dropdown.classList.remove("open");
+                    button.setAttribute("aria-expanded", "false");
+                }
+            });
+
+            document.addEventListener("keydown", function (event) {
+                if (event.key === "Escape") {
+                    dropdown.classList.remove("open");
+                    button.setAttribute("aria-expanded", "false");
+                }
+            });
+        })();
+
         function toggleFleet(type) {
             const airbusSection = document.getElementById('airbus-section');
             const boeingSection = document.getElementById('boeing-section');
