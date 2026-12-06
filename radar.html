@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Radar – European Horizons</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    :root {
+      --bg-main: #081123;
+      --bg-card: #03060f;
+      --gold: #c59b27;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(197, 155, 39, 0.28);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg-main);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 1rem; padding: 1rem 1.5rem;
+      background: var(--bg-card); border-bottom: 1px solid var(--border);
+    }
+    .brand { font-size: 1.2rem; font-weight: 700; color: var(--gold); letter-spacing: 0.05em; }
+    .nav-links a {
+      color: var(--text); text-decoration: none; margin-left: 1.2rem; font-size: 0.95rem;
+    }
+    .nav-links a:hover { color: var(--gold); }
+    .layout {
+      display: grid; grid-template-columns: 1fr 330px; height: calc(100vh - 64px);
+    }
+    #map { width: 100%; height: 100%; background: #040914; }
+    .sidebar {
+      background: var(--bg-card); border-left: 1px solid var(--border);
+      padding: 1rem; overflow-y: auto;
+    }
+    .sidebar h2 { font-size: 1.05rem; color: var(--gold); margin-bottom: 0.8rem; }
+    .flight-card {
+      background: #0c1933; border: 1px solid rgba(197, 155, 39, 0.2);
+      border-radius: 10px; padding: 0.8rem; margin-bottom: 0.7rem; cursor: pointer;
+    }
+    .flight-card:hover { border-color: var(--gold); }
+    .flight-top { display: flex; justify-content: space-between; font-weight: 700; color: var(--gold); }
+    .flight-meta { font-size: 0.84rem; color: var(--muted); margin-top: 0.3rem; line-height: 1.4; }
+    .plane-icon {
+      color: var(--gold); font-size: 18px;
+      text-shadow: 0 0 8px rgba(0, 0, 0, 0.9);
+      display: flex; align-items: center; justify-content: center;
+    }
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; height: auto; }
+      #map { height: 62vh; }
+      .sidebar { height: auto; border-left: none; border-top: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand"><i class="fa-solid fa-radar"></i> EUROPEAN HORIZONS · LIVE RADAR</div>
+    <div class="nav-links">
+      <a href="index.html">Start</a>
+      <a href="crew.html">Crew Area</a>
+      <a href="radar.html">Live Radar</a>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div id="map"></div>
+    <aside class="sidebar">
+      <h2>Aktive Flüge (<span id="active-count">0</span>)</h2>
+      <div id="flight-list"><p style="color:var(--muted); font-size:0.9rem;">Lade Live-Daten...</p></div>
+    </aside>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const SUPABASE_URL = "https://DEIN-PROJEKT.supabase.co";
+    const SUPABASE_KEY = "DEIN-ANON-PUBLIC-KEY";
+
+    const map = L.map("map").setView([49.5, 10.5], 5);
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+      attribution: "&copy; OpenStreetMap &copy; CARTO",
+      maxZoom: 18
+    }).addTo(map);
+
+    const markers = {};
+
+    function createPlaneIcon(heading) {
+      // FontAwesome fa-plane zeigt nach oben-rechts (~45°), daher -45° ausgleichen
+      const rot = (heading || 0) - 45;
+      return L.divIcon({
+        className: "",
+        html: `<div class="plane-icon" style="transform: rotate(${rot}deg);"><i class="fa-solid fa-plane"></i></div>`,
+        iconSize: [28, 28],
+        iconAnchor: [14, 14]
+      });
+    }
+
+    async function refreshRadar() {
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/active_flights?select=*&order=updated_at.desc`, {
+          headers: {
+            "apikey": SUPABASE_KEY,
+            "Authorization": `Bearer ${SUPABASE_KEY}`
+          }
+        });
+        const flights = await res.json();
+        if (!Array.isArray(flights)) return;
+
+        document.getElementById("active-count").textContent = flights.length;
+        const listEl = document.getElementById("flight-list");
+        const seen = new Set();
+
+        if (flights.length === 0) {
+          listEl.innerHTML = `<p style="color:var(--muted); font-size:0.9rem;">Aktuell keine aktiven Flüge auf dem Radar.</p>`;
+        } else {
+          listEl.innerHTML = "";
+        }
+
+        flights.forEach(f => {
+          seen.add(f.flight_callsign);
+          const popupHtml = `
+            <div style="color:#081123; font-family:Segoe UI, sans-serif;">
+              <strong>${f.flight_callsign}</strong> (${f.aircraft})<br/>
+              Route: <strong>${f.departure} → ${f.arrival}</strong><br/>
+              Pilot: ${f.pilot_name} (${f.pilot_id})<br/>
+              ALT: ${f.altitude} ft · GS: ${f.ground_speed} kts<br/>
+              Phase: ${f.phase}
+            </div>
+          `;
+
+          if (markers[f.flight_callsign]) {
+            markers[f.flight_callsign].setLatLng([f.latitude, f.longitude]);
+            markers[f.flight_callsign].setIcon(createPlaneIcon(f.heading));
+            markers[f.flight_callsign].setPopupContent(popupHtml);
+          } else {
+            markers[f.flight_callsign] = L.marker([f.latitude, f.longitude], {
+              icon: createPlaneIcon(f.heading)
+            }).addTo(map).bindPopup(popupHtml);
+          }
+
+          const card = document.createElement("div");
+          card.className = "flight-card";
+          card.innerHTML = `
+            <div class="flight-top">
+              <span>${f.flight_callsign}</span>
+              <span>${f.departure} → ${f.arrival}</span>
+            </div>
+            <div class="flight-meta">
+              Pilot: ${f.pilot_name} (${f.pilot_id}) · ${f.aircraft}<br/>
+              ${f.altitude} ft · ${f.ground_speed} kts · ${f.phase}
+            </div>
+          `;
+          card.onclick = () => {
+            map.setView([f.latitude, f.longitude], 7);
+            markers[f.flight_callsign].openPopup();
+          };
+          listEl.appendChild(card);
+        });
+
+        // Beendete Flüge von der Karte entfernen
+        Object.keys(markers).forEach(cs => {
+          if (!seen.has(cs)) {
+            map.removeLayer(markers[cs]);
+            delete markers[cs];
+          }
+        });
+      } catch (e) {
+        console.error("Radar-Update fehlgeschlagen:", e);
+      }
+    }
+
+    refreshRadar();
+    setInterval(refreshRadar, 5000);
+  </script>
+</body>
+</html>
