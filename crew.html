@@ -123,6 +123,16 @@
             <input type="email" id="reg-email" placeholder="pilot@beispiel.de" />
           </div>
           <div class="field">
+            <label for="reg-hub">Heimat-Hub</label>
+            <select id="reg-hub" required>
+              <option value="">Bitte Hub wählen...</option>
+              <option value="EDDK">EDDK – Köln/Bonn</option>
+              <option value="EDDB">EDDB – Berlin Brandenburg</option>
+              <option value="EDDF">EDDF – Frankfurt am Main</option>
+              <option value="EDDM">EDDM – München</option>
+            </select>
+          </div>
+          <div class="field">
             <label for="reg-simbrief">SimBrief Username (optional)</label>
             <input type="text" id="reg-simbrief" placeholder="simbrief_user" />
           </div>
@@ -141,6 +151,7 @@
           <div>
             <span class="badge" id="pilot-id-badge">EHZ001</span>
             <strong id="pilot-name-display" style="font-size:1.15rem; margin-left:0.5rem;">Pilot</strong>
+            <span id="pilot-hub-badge" class="badge" style="margin-left:0.4rem;">Hub: -</span>
             <span id="pilot-stats-display" style="color:var(--muted); margin-left:0.8rem; font-size:0.9rem;"></span>
           </div>
           <button class="secondary" onclick="logoutPilot()">Ausloggen</button>
@@ -224,8 +235,8 @@
   </div>
 
   <script>
-    const SUPABASE_URL = "https://jigjkmazyjovyaawfrba.supabase.co/rest/v1/";
-    const SUPABASE_KEY = "sb_publishable_2jvQ8erzzhGjSt8vg_tgXw_cdLE_y6g";
+    const SUPABASE_URL = "https://DEIN-PROJEKT.supabase.co";
+    const SUPABASE_KEY = "DEIN-ANON-PUBLIC-KEY";
 
     const sbHeaders = {
       "apikey": SUPABASE_KEY,
@@ -249,12 +260,13 @@
     async function registerPilot() {
       const fullName = document.getElementById("reg-name").value.trim();
       const email = document.getElementById("reg-email").value.trim().toLowerCase();
+      const hub = document.getElementById("reg-hub").value;
       const sbUser = document.getElementById("reg-simbrief").value.trim();
       const vatsimId = document.getElementById("reg-vatsim").value.trim();
       const msgEl = document.getElementById("reg-msg");
 
-      if (!fullName || !email) {
-        msgEl.textContent = "Bitte Name und E-Mail angeben.";
+      if (!fullName || !email || !hub) {
+        msgEl.textContent = "Bitte Name, E-Mail und Hub (EDDK, EDDB, EDDF oder EDDM) angeben.";
         return;
       }
 
@@ -272,6 +284,7 @@
             pilot_id: nextPilotId,
             full_name: fullName,
             email: email,
+            hub: hub,
             simbrief_username: sbUser || null,
             vatsim_id: vatsimId || null
           })
@@ -283,7 +296,7 @@
           return;
         }
 
-        msgEl.textContent = `Registriert! Deine feste Piloten-ID lautet ${nextPilotId}. Du kannst dich jetzt links einloggen.`;
+        msgEl.textContent = `Registriert (${hub})! Deine feste Piloten-ID lautet ${nextPilotId}. Du kannst dich jetzt links einloggen.`;
         document.getElementById("login-email").value = email;
       } catch (err) {
         msgEl.textContent = "Verbindungsfehler zu Supabase.";
@@ -328,6 +341,7 @@
       document.getElementById("booking-system-card").classList.remove("hidden");
       document.getElementById("pilot-id-badge").textContent = currentPilot.pilot_id;
       document.getElementById("pilot-name-display").textContent = currentPilot.full_name;
+      document.getElementById("pilot-hub-badge").textContent = `Hub: ${currentPilot.hub || "-"}`;
       document.getElementById("pilot-stats-display").textContent =
         `Flüge: ${currentPilot.total_flights} | Flugzeit: ${currentPilot.total_minutes} Min.`;
     }
