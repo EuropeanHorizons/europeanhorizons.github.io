@@ -60,6 +60,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 1rem;
         }
 
         .nav-logo {
@@ -293,14 +294,26 @@
             border: 1px solid rgba(255, 255, 255, 0.1);
         }
 
-        .btn-join {
+        .btn-guide {
+            background: rgba(197, 155, 39, 0.14);
+            color: var(--livery-gold);
+            border-color: var(--border);
+            font-weight: 700;
+        }
+
+        .btn-guide:hover {
+            background: rgba(197, 155, 39, 0.24);
+            transform: translateY(-2px);
+        }
+
+        .btn-register {
             background: linear-gradient(135deg, var(--livery-gold), var(--livery-gold-hover));
             color: var(--livery-blue);
             box-shadow: 0 4px 15px rgba(197, 155, 39, 0.3);
             font-weight: 700;
         }
 
-        .btn-join:hover {
+        .btn-register:hover {
             background: linear-gradient(135deg, var(--livery-gold-hover), #ecd163);
             transform: translateY(-2px);
             box-shadow: 0 8px 25px rgba(197, 155, 39, 0.5);
@@ -407,7 +420,8 @@
                 <li><a href="about.html">Über uns</a></li>
                 <li><a href="fleet.html">Flotte &amp; Liveries</a></li>
                 <li><a href="radar.html">Live Radar</a></li>
-                <li><a href="join.html">Join</a></li>
+                <li><a href="join.html">Pilot Guide</a></li>
+                <li><a href="register.html">Register</a></li>
                 <li class="nav-dropdown" id="ehzOpsNavDropdown">
                     <button type="button" class="nav-dropdown-btn" aria-expanded="false" aria-haspopup="true">
                         <span>Flight Operations</span>
@@ -458,13 +472,18 @@
             </p>
 
             <div class="btn-group">
-                <!-- Join Button zur Homepageregistrierung -->
-                <a href="join.html" class="btn btn-join">
-                    <i class="fa-solid fa-user-plus"></i> Jetzt registrieren (Join)
+                <!-- Pilot Guide Button auf join.html -->
+                <a href="join.html" class="btn btn-guide">
+                    <i class="fa-solid fa-book-open"></i> Pilot Guide
+                </a>
+
+                <!-- Register Button auf register.html -->
+                <a href="register.html" class="btn btn-register">
+                    <i class="fa-solid fa-user-plus"></i> Register
                 </a>
 
                 <!-- Discord Link -->
-                <a href="https://discord.gg/ZUcU548fGs" target="_blank" class="btn btn-discord">
+                <a href="https://discord.gg/ZUcU548fGs" target="_blank" rel="noopener noreferrer" class="btn btn-discord">
                     <i class="fa-brands fa-discord"></i> Discord Community
                 </a>
             </div>
@@ -475,7 +494,7 @@
         <div class="vatsim-section">
             <span class="vatsim-label">Bald auch offiziell als Partner im VATSIM-Netzwerk</span>
             <div class="vatsim-badge">
-                <a href="https://www.vatsim.net" target="_blank" title="VATSIM.net besuchen">
+                <a href="https://www.vatsim.net" target="_blank" rel="noopener noreferrer" title="VATSIM.net besuchen">
                     <img src="vatsim-logo.png" alt="VATSIM Logo">
                 </a>
             </div>
@@ -517,255 +536,5 @@
         })();
     </script>
 
-</body>
-</html>
-```[cite: 1]
-
----
-
-### 2. Aktualisierte `join.html` mit E-Mail-Bestätigungshinweis
-
-```html
-<!DOCTYPE html>
-<html lang="de">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Join – European Horizons</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    :root {
-      --bg-main: #081123;
-      --bg-card: #03060f;
-      --bg-input: #0c1933;
-      --gold: #c59b27;
-      --gold-hover: #ddb43d;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: rgba(197, 155, 39, 0.28);
-      --ok-bg: rgba(34, 197, 94, 0.14);
-      --ok-border: rgba(34, 197, 94, 0.45);
-      --ok-text: #bbf7d0;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: "Inter", system-ui, sans-serif;
-      background: radial-gradient(circle at top, #102347 0%, var(--bg-main) 60%);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 2rem 1rem 4rem;
-    }
-    .container { max-width: 720px; margin: 0 auto; }
-    .topbar {
-      display: flex; justify-content: space-between; align-items: center;
-      flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem;
-    }
-    .brand { font-size: 1.25rem; font-weight: 700; color: var(--gold); text-decoration: none; }
-    .nav-links a {
-      color: var(--text); text-decoration: none; margin-left: 1.2rem;
-      font-size: 0.95rem; opacity: 0.88;
-    }
-    .nav-links a:hover { color: var(--gold); opacity: 1; }
-    .card {
-      background: rgba(3, 6, 15, 0.92);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 2rem;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
-    }
-    h1 { font-size: 1.7rem; color: var(--gold); margin-bottom: 0.4rem; }
-    p.sub { color: var(--muted); font-size: 0.95rem; margin-bottom: 1.5rem; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
-    .field { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 1rem; }
-    label { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
-    input, select {
-      background: var(--bg-input); color: var(--text);
-      border: 1px solid #24385e; border-radius: 8px;
-      padding: 0.7rem 0.85rem; font-size: 0.95rem;
-    }
-    input:focus, select:focus { outline: none; border-color: var(--gold); }
-    button {
-      background: var(--gold); color: #081123; border: none;
-      border-radius: 8px; padding: 0.8rem 1.4rem; font-weight: 700;
-      cursor: pointer; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 8px;
-    }
-    button:hover { background: var(--gold-hover); }
-    .msg {
-      margin-top: 1rem;
-      padding: 0.85rem 1rem;
-      border-radius: 8px;
-      font-size: 0.95rem;
-      display: none;
-    }
-    .msg.show { display: block; }
-    .msg.ok {
-      background: var(--ok-bg);
-      border: 1px solid var(--ok-border);
-      color: var(--ok-text);
-    }
-    .msg.err {
-      background: rgba(239, 68, 68, 0.14);
-      border: 1px solid rgba(239, 68, 68, 0.45);
-      color: #fecaca;
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <div class="topbar">
-      <a href="index.html" class="brand"><i class="fa-solid fa-plane-up"></i> EUROPEAN HORIZONS</a>
-      <div class="nav-links">
-        <a href="index.html">Startseite</a>
-        <a href="about.html">Über uns</a>
-        <a href="fleet.html">Flotte &amp; Liveries</a>
-        <a href="radar.html">Live Radar</a>
-        <a href="join.html">Join</a>
-        <a href="crew.html">Crew Area</a>
-      </div>
-    </div>
-
-    <div class="card">
-      <h1>Pilot werden bei European Horizons</h1>
-      <p class="sub">Registriere dich direkt hier auf der Website mit deinem Wunsch-Hub und deinem eigenen Passwort.</p>
-
-      <form id="join-form" onsubmit="registerPilot(event)">
-        <div class="field">
-          <label for="reg-name">Name / Rufname</label>
-          <input type="text" id="reg-name" required placeholder="Max Mustermann" />
-        </div>
-
-        <div class="grid-2">
-          <div class="field">
-            <label for="reg-email">E-Mail-Adresse</label>
-            <input type="email" id="reg-email" required placeholder="pilot@beispiel.de" />
-          </div>
-          <div class="field">
-            <label for="reg-hub">Heimat-Hub</label>
-            <select id="reg-hub" required>
-              <option value="">Bitte Hub wählen...</option>
-              <option value="EDDK">EDDK – Köln/Bonn</option>
-              <option value="EDDB">EDDB – Berlin Brandenburg</option>
-              <option value="EDDF">EDDF – Frankfurt am Main</option>
-              <option value="EDDM">EDDM – München</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div class="field">
-            <label for="reg-password">Passwort (mind. 8 Zeichen)</label>
-            <input type="password" id="reg-password" minlength="8" required placeholder="••••••••" />
-          </div>
-          <div class="field">
-            <label for="reg-password-confirm">Passwort wiederholen</label>
-            <input type="password" id="reg-password-confirm" minlength="8" required placeholder="••••••••" />
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div class="field">
-            <label for="reg-simbrief">SimBrief Username (optional)</label>
-            <input type="text" id="reg-simbrief" placeholder="simbrief_user" />
-          </div>
-          <div class="field">
-            <label for="reg-vatsim">VATSIM CID (optional)</label>
-            <input type="text" id="reg-vatsim" placeholder="1234567" />
-          </div>
-        </div>
-
-        <button type="submit"><i class="fa-solid fa-user-plus"></i> Registrierung abschließen</button>
-        <div id="reg-msg" class="msg" role="status" aria-live="polite"></div>
-      </form>
-    </div>
-  </div>
-
-  <script>
-    const SUPABASE_URL = "https://DEIN-PROJEKT.supabase.co";
-    const SUPABASE_KEY = "DEIN-ANON-PUBLIC-KEY";
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-    const sbHeaders = {
-      "apikey": SUPABASE_KEY,
-      "Authorization": `Bearer ${SUPABASE_KEY}`,
-      "Content-Type": "application/json",
-      "Prefer": "return=representation"
-    };
-
-    function showRegMessage(type, htmlText) {
-      const msgEl = document.getElementById("reg-msg");
-      msgEl.className = `msg show ${type}`;
-      msgEl.innerHTML = htmlText;
-    }
-
-    async function registerPilot(e) {
-      e.preventDefault();
-      const fullName = document.getElementById("reg-name").value.trim();
-      const email = document.getElementById("reg-email").value.trim().toLowerCase();
-      const hub = document.getElementById("reg-hub").value;
-      const password = document.getElementById("reg-password").value;
-      const passwordConfirm = document.getElementById("reg-password-confirm").value;
-      const sbUser = document.getElementById("reg-simbrief").value.trim();
-      const vatsimId = document.getElementById("reg-vatsim").value.trim();
-
-      if (password !== passwordConfirm) {
-        showRegMessage("err", "Die Passwörter stimmen nicht überein.");
-        return;
-      }
-
-      try {
-        const resAll = await fetch(`${SUPABASE_URL}/rest/v1/pilots?select=id&order=id.desc&limit=1`, { headers: sbHeaders });
-        const lastRows = await resAll.json();
-        const nextNum = (Array.isArray(lastRows) && lastRows.length > 0 ? lastRows[0].id : 0) + 1;
-        const nextPilotId = "EHZ" + String(nextNum).padStart(3, "0");
-
-        const { error: authError } = await sb.auth.signUp({
-          email,
-          password,
-          options: {
-            emailRedirectTo: `${window.location.origin}/crew.html`,
-            data: {
-              pilot_id: nextPilotId,
-              full_name: fullName,
-              hub
-            }
-          }
-        });
-
-        if (authError) {
-          showRegMessage("err", "Registrierung fehlgeschlagen: " + authError.message);
-          return;
-        }
-
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/pilots`, {
-          method: "POST",
-          headers: sbHeaders,
-          body: JSON.stringify({
-            pilot_id: nextPilotId,
-            full_name: fullName,
-            email: email,
-            hub: hub,
-            simbrief_username: sbUser || null,
-            vatsim_id: vatsimId || null
-          })
-        });
-
-        const data = await res.json();
-        if (!res.ok) {
-          showRegMessage("err", data.message || "Profil konnte in der Tabelle pilots nicht gespeichert werden.");
-          return;
-        }
-
-        document.getElementById("join-form").reset();
-        showRegMessage(
-          "ok",
-          `<strong>Du hast dich erfolgreich registriert, bitte bestätige deine E-Mailadresse zur Aktivierung deines Accounts.</strong><br><span style="opacity:0.9;">Deine zugewiesene Piloten-ID lautet ${nextPilotId} (Hub: ${hub}).</span>`
-        );
-      } catch (err) {
-        showRegMessage("err", "Verbindungsfehler zu Supabase.");
-      }
-    }
-  </script>
 </body>
 </html>
