@@ -29,7 +29,6 @@
       padding: 0 0 4rem;
     }
 
-    /* Navigationsleiste */
     .navbar {
       background: rgba(8, 17, 35, 0.95);
       backdrop-filter: blur(10px);
@@ -252,7 +251,8 @@
         <li><a href="about.html">Über uns</a></li>
         <li><a href="fleet.html">Flotte &amp; Liveries</a></li>
         <li><a href="radar.html">Live Radar</a></li>
-        <li><a href="join.html">Join</a></li>
+        <li><a href="join.html">Pilot Guide</a></li>
+        <li><a href="register.html">Register</a></li>
         <li class="nav-dropdown" id="ehzOpsNavDropdown">
           <button type="button" class="nav-dropdown-btn" aria-expanded="false" aria-haspopup="true">
             <span>Flight Operations</span>
@@ -282,7 +282,6 @@
       <h1>Crew Area &amp; Flight Dispatch</h1>
       <p class="sub">Mit deinem Piloten-Account einloggen, Flug buchen, SimBrief-OFP planen und den Flug für den EHZ-ACARS starten.</p>
 
-      <!-- PILOTEN-LOGIN -->
       <div id="auth-section" style="max-width: 460px;">
         <h2>Piloten-Login</h2>
         <div class="field">
@@ -300,7 +299,6 @@
         <div id="login-msg" class="msg"></div>
       </div>
 
-      <!-- EINGELOGGTER PILOT -->
       <div id="pilot-section" class="hidden">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
           <div>
@@ -314,7 +312,6 @@
       </div>
     </div>
 
-    <!-- AKTIVE BUCHUNG -->
     <div id="active-booking-card" class="card hidden" style="border-color: var(--gold);">
       <h2>Aktive Buchung</h2>
       <p id="booking-summary" style="margin-bottom: 1rem; font-size: 1rem;"></p>
@@ -330,7 +327,6 @@
       <div id="booking-action-msg" class="msg"></div>
     </div>
 
-    <!-- BUCHUNGSSYSTEM -->
     <div id="booking-system-card" class="card hidden">
       <h2>Flug buchen</h2>
       <div class="tabs">
@@ -339,7 +335,6 @@
         <button id="tab-btn-tours" class="action-btn tab-btn secondary" onclick="switchTab('tours')">Touren</button>
       </div>
 
-      <!-- FREIER FLUG -->
       <div id="panel-free">
         <div class="grid-2">
           <div class="field">
@@ -377,18 +372,15 @@
         <button class="action-btn" onclick="bookFreeFlight()"><i class="fa-solid fa-bookmark"></i> Freien Flug buchen</button>
       </div>
 
-      <!-- FESTER FLUGPLAN -->
       <div id="panel-schedule" class="hidden">
         <div id="schedules-container">Lade Flugplan...</div>
       </div>
 
-      <!-- TOUREN -->
       <div id="panel-tours" class="hidden">
         <div id="tours-container">Lade Touren...</div>
       </div>
     </div>
 
-    <!-- PILOTROSTER -->
     <div class="card">
       <div class="roster-header">
         <h2 style="margin-bottom: 0;"><i class="fa-solid fa-users"></i> Pilotroster</h2>
@@ -451,8 +443,8 @@
       });
     })();
 
-    const SUPABASE_URL = "https://jigjkmazyjovyaawfrba.supabase.co/rest/v1/";
-    const SUPABASE_KEY = "sb_publishable_2jvQ8erzzhGjSt8vg_tgXw_cdLE_y6g";
+    const SUPABASE_URL = "https://DEIN-PROJEKT.supabase.co";
+    const SUPABASE_KEY = "DEIN-ANON-PUBLIC-KEY";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const sbHeaders = {
