@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pilot werden – European Horizons</title>
+  <title>Piloten-Registrierung – European Horizons</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -17,6 +17,9 @@
       --text: #f8fafc;
       --muted: #94a3b8;
       --border: rgba(197, 155, 39, 0.28);
+      --ok-bg: rgba(34, 197, 94, 0.14);
+      --ok-border: rgba(34, 197, 94, 0.45);
+      --ok-text: #bbf7d0;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -24,19 +27,136 @@
       background: radial-gradient(circle at top, #102347 0%, var(--bg-main) 60%);
       color: var(--text);
       min-height: 100vh;
-      padding: 2rem 1rem 4rem;
+      padding: 0 0 4rem;
     }
-    .container { max-width: 720px; margin: 0 auto; }
-    .topbar {
-      display: flex; justify-content: space-between; align-items: center;
-      flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem;
+
+    /* Navigationsleiste */
+    .navbar {
+      background: rgba(8, 17, 35, 0.95);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      padding: 0.75rem 1.5rem;
+      margin-bottom: 2rem;
     }
-    .brand { font-size: 1.25rem; font-weight: 700; color: var(--gold); text-decoration: none; }
+    .nav-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+    .nav-logo img {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--gold);
+      object-fit: cover;
+    }
+    .nav-links {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
     .nav-links a {
-      color: var(--text); text-decoration: none; margin-left: 1.2rem;
-      font-size: 0.95rem; opacity: 0.88;
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 6px 12px;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
     }
-    .nav-links a:hover { color: var(--gold); opacity: 1; }
+    .nav-links > li > a:hover,
+    .nav-links > li > a.active {
+      color: var(--gold);
+      background: rgba(197, 155, 39, 0.1);
+    }
+    .nav-dropdown { position: relative; }
+    .nav-dropdown-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.2s ease;
+    }
+    .nav-dropdown-btn:hover,
+    .nav-dropdown.open .nav-dropdown-btn {
+      color: var(--gold);
+      background: rgba(197, 155, 39, 0.1);
+    }
+    .nav-dropdown-btn .fa-chevron-down {
+      font-size: 0.75rem;
+      transition: transform 0.2s ease;
+    }
+    .nav-dropdown.open .nav-dropdown-btn .fa-chevron-down {
+      transform: rotate(180deg);
+    }
+    .nav-dropdown-menu {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      min-width: 210px;
+      background: #050b18;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.7);
+      z-index: 1100;
+    }
+    .nav-dropdown.open .nav-dropdown-menu { display: block; }
+    .nav-dropdown-menu a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 0.9rem;
+      width: 100%;
+    }
+    .nav-dropdown-menu a i {
+      color: var(--gold);
+      width: 16px;
+      text-align: center;
+    }
+    .nav-dropdown-menu a:hover,
+    .nav-dropdown-menu a.active {
+      background: rgba(197, 155, 39, 0.14);
+      color: var(--gold);
+    }
+    @media (hover: hover) {
+      .nav-dropdown:hover .nav-dropdown-menu { display: block; }
+      .nav-dropdown:hover .nav-dropdown-btn .fa-chevron-down { transform: rotate(180deg); }
+    }
+
+    .container { max-width: 720px; margin: 0 auto; padding: 0 1rem; }
     .card {
       background: rgba(3, 6, 15, 0.92);
       border: 1px solid var(--border);
@@ -61,25 +181,79 @@
       cursor: pointer; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 8px;
     }
     button:hover { background: var(--gold-hover); }
-    .msg { margin-top: 1rem; font-size: 0.92rem; color: var(--gold); }
+    .msg {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      display: none;
+    }
+    .msg.show { display: block; }
+    .msg.ok {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      color: var(--ok-text);
+    }
+    .msg.err {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+    }
+
+    @media (max-width: 768px) {
+      .nav-container { flex-direction: column; gap: 10px; }
+      .nav-links { flex-wrap: wrap; justify-content: center; gap: 8px; }
+      .nav-links a, .nav-dropdown-btn { font-size: 0.85rem; padding: 4px 8px; }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="topbar">
-      <a href="index.html" class="brand"><i class="fa-solid fa-plane-up"></i> EUROPEAN HORIZONS</a>
-      <div class="nav-links">
-        <a href="index.html">Start</a>
-        <a href="crew.html">Crew Area</a>
-        <a href="radar.html">Live Radar</a>
-      </div>
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo">
+        <img src="ChatGPT Image 17. Sept. 2026, 14_11_25.png" alt="EHZ Logo" />
+        <span>European Horizons</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html">Startseite</a></li>
+        <li><a href="about.html">Über uns</a></li>
+        <li><a href="fleet.html">Flotte &amp; Liveries</a></li>
+        <li><a href="radar.html">Live Radar</a></li>
+        <li><a href="join.html">Join</a></li>
+        <li class="nav-dropdown" id="ehzOpsNavDropdown">
+          <button type="button" class="nav-dropdown-btn" aria-expanded="false" aria-haspopup="true">
+            <span>Flight Operations</span>
+            <i class="fa-solid fa-chevron-down"></i>
+          </button>
+          <div class="nav-dropdown-menu" role="menu">
+            <a href="register.html" class="active" role="menuitem">
+              <i class="fa-solid fa-user-plus"></i>
+              <span>Registrieren</span>
+            </a>
+            <a href="crew.html" role="menuitem">
+              <i class="fa-solid fa-users-gear"></i>
+              <span>Crew Area</span>
+            </a>
+            <a href="https://newsky.app/airline/ehz/info" target="_blank" rel="noopener noreferrer" role="menuitem">
+              <i class="fa-solid fa-plane"></i>
+              <span>NewSky</span>
+            </a>
+            <a href="https://discord.gg/ZUcU548fGs" target="_blank" rel="noopener noreferrer" role="menuitem">
+              <i class="fa-brands fa-discord"></i>
+              <span>Discord</span>
+            </a>
+          </div>
+        </li>
+      </ul>
     </div>
+  </nav>
 
+  <div class="container">
     <div class="card">
-      <h1>Pilot werden bei European Horizons</h1>
-      <p class="sub">Registriere dich mit deinem Wunsch-Hub und deinem eigenen Passwort. Nach der Registrierung kannst du dich in der Crew Area einloggen.</p>
+      <h1>Piloten-Registrierung</h1>
+      <p class="sub">Registriere dich direkt auf der Website mit deinem Wunsch-Hub und deinem eigenen Passwort. Nach der Registrierung kannst du dich in der Crew Area einloggen.</p>
 
-      <form id="join-form" onsubmit="registerPilot(event)">
+      <form id="register-form" onsubmit="registerPilot(event)">
         <div class="field">
           <label for="reg-name">Name / Rufname</label>
           <input type="text" id="reg-name" required placeholder="Max Mustermann" />
@@ -125,12 +299,37 @@
         </div>
 
         <button type="submit"><i class="fa-solid fa-user-plus"></i> Registrierung abschließen</button>
-        <div id="reg-msg" class="msg"></div>
+        <div id="reg-msg" class="msg" role="status" aria-live="polite"></div>
       </form>
     </div>
   </div>
 
   <script>
+    (function () {
+      const dropdown = document.getElementById("ehzOpsNavDropdown");
+      const button = dropdown.querySelector(".nav-dropdown-btn");
+
+      button.addEventListener("click", function (event) {
+        event.stopPropagation();
+        const isOpen = dropdown.classList.toggle("open");
+        button.setAttribute("aria-expanded", String(isOpen));
+      });
+
+      document.addEventListener("click", function (event) {
+        if (!dropdown.contains(event.target)) {
+          dropdown.classList.remove("open");
+          button.setAttribute("aria-expanded", "false");
+        }
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+          dropdown.classList.remove("open");
+          button.setAttribute("aria-expanded", "false");
+        }
+      });
+    })();
+
     const SUPABASE_URL = "https://DEIN-PROJEKT.supabase.co";
     const SUPABASE_KEY = "DEIN-ANON-PUBLIC-KEY";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -142,6 +341,12 @@
       "Prefer": "return=representation"
     };
 
+    function showRegMessage(type, htmlText) {
+      const msgEl = document.getElementById("reg-msg");
+      msgEl.className = `msg show ${type}`;
+      msgEl.innerHTML = htmlText;
+    }
+
     async function registerPilot(e) {
       e.preventDefault();
       const fullName = document.getElementById("reg-name").value.trim();
@@ -151,25 +356,23 @@
       const passwordConfirm = document.getElementById("reg-password-confirm").value;
       const sbUser = document.getElementById("reg-simbrief").value.trim();
       const vatsimId = document.getElementById("reg-vatsim").value.trim();
-      const msgEl = document.getElementById("reg-msg");
 
       if (password !== passwordConfirm) {
-        msgEl.textContent = "Die Passwörter stimmen nicht überein.";
+        showRegMessage("err", "Die Passwörter stimmen nicht überein.");
         return;
       }
 
       try {
-        // Nächste freie Pilot-ID ermitteln
         const resAll = await fetch(`${SUPABASE_URL}/rest/v1/pilots?select=id&order=id.desc&limit=1`, { headers: sbHeaders });
         const lastRows = await resAll.json();
         const nextNum = (Array.isArray(lastRows) && lastRows.length > 0 ? lastRows[0].id : 0) + 1;
         const nextPilotId = "EHZ" + String(nextNum).padStart(3, "0");
 
-        // Auth-User mit Passwort in Supabase Auth anlegen
-        const { data: authData, error: authError } = await sb.auth.signUp({
+        const { error: authError } = await sb.auth.signUp({
           email,
           password,
           options: {
+            emailRedirectTo: `${window.location.origin}/crew.html`,
             data: {
               pilot_id: nextPilotId,
               full_name: fullName,
@@ -179,11 +382,10 @@
         });
 
         if (authError) {
-          msgEl.textContent = "Registrierung fehlgeschlagen: " + authError.message;
+          showRegMessage("err", "Registrierung fehlgeschlagen: " + authError.message);
           return;
         }
 
-        // Pilotenprofil in der Tabelle pilots anlegen (ohne Klartext-Passwort)
         const res = await fetch(`${SUPABASE_URL}/rest/v1/pilots`, {
           method: "POST",
           headers: sbHeaders,
@@ -199,14 +401,17 @@
 
         const data = await res.json();
         if (!res.ok) {
-          msgEl.textContent = data.message || "Profil konnte in der Tabelle pilots nicht gespeichert werden.";
+          showRegMessage("err", data.message || "Profil konnte in der Tabelle pilots nicht gespeichert werden.");
           return;
         }
 
-        document.getElementById("join-form").reset();
-        msgEl.innerHTML = `Registriert (${hub})! Deine Piloten-ID lautet <strong>${nextPilotId}</strong>. Du kannst dich jetzt in der <a href="crew.html" style="color:var(--gold);text-decoration:underline;">Crew Area</a> mit E-Mail und Passwort einloggen.`;
+        document.getElementById("register-form").reset();
+        showRegMessage(
+          "ok",
+          `<strong>Du hast dich erfolgreich registriert, bitte bestätige deine E-Mailadresse zur Aktivierung deines Accounts.</strong><br><span style="opacity:0.9;">Deine Piloten-ID lautet ${nextPilotId} (Hub: ${hub}). Danach kannst du dich in der <a href="crew.html" style="color:inherit;text-decoration:underline;">Crew Area</a> einloggen.</span>`
+        );
       } catch (err) {
-        msgEl.textContent = "Verbindungsfehler zu Supabase.";
+        showRegMessage("err", "Verbindungsfehler zu Supabase.");
       }
     }
   </script>
