@@ -97,7 +97,7 @@
             transition: all 0.2s ease;
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 8px;
         }
 
         .nav-links > li > a:hover,
@@ -106,15 +106,15 @@
             background: rgba(197, 155, 39, 0.1);
         }
 
-        /* Dropdown in der Navigationsleiste */
+        /* Dropdown unauffällig im gleichen Stil wie normale Menüpunkte */
         .nav-dropdown {
             position: relative;
         }
 
         .nav-dropdown-btn {
-            background: rgba(197, 155, 39, 0.12);
-            color: var(--livery-gold);
-            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-muted);
+            border: none;
             font-family: 'Inter', sans-serif;
             font-weight: 600;
             font-size: 0.95rem;
@@ -129,8 +129,8 @@
 
         .nav-dropdown-btn:hover,
         .nav-dropdown.open .nav-dropdown-btn {
-            background: rgba(197, 155, 39, 0.22);
-            border-color: var(--livery-gold);
+            color: var(--livery-gold);
+            background: rgba(197, 155, 39, 0.1);
         }
 
         .nav-dropdown-btn .fa-chevron-down {
@@ -147,7 +147,7 @@
             position: absolute;
             right: 0;
             top: calc(100% + 8px);
-            min-width: 195px;
+            min-width: 210px;
             background: #050b18;
             border: 1px solid var(--border);
             border-radius: 10px;
@@ -163,11 +163,12 @@
         .nav-dropdown-menu a {
             display: flex;
             align-items: center;
-            gap: 9px;
+            gap: 10px;
             padding: 8px 12px;
             border-radius: 6px;
             color: var(--text);
             font-size: 0.9rem;
+            width: 100%;
         }
 
         .nav-dropdown-menu a i {
@@ -405,11 +406,10 @@
                 <li><a href="index.html" class="active">Startseite</a></li>
                 <li><a href="about.html">Über uns</a></li>
                 <li><a href="fleet.html">Flotte &amp; Liveries</a></li>
-                <li><a href="join.html">Pilot Guide</a></li>
+                <li><a href="radar.html">Live Radar</a></li>
                 <li class="nav-dropdown" id="ehzOpsNavDropdown">
                     <button type="button" class="nav-dropdown-btn" aria-expanded="false" aria-haspopup="true">
-                        <i class="fa-solid fa-plane-departure"></i>
-                        <span>Flight Ops</span>
+                        <span>Flight Operations</span>
                         <i class="fa-solid fa-chevron-down"></i>
                     </button>
                     <div class="nav-dropdown-menu" role="menu">
@@ -417,14 +417,20 @@
                             <i class="fa-solid fa-users-gear"></i>
                             <span>Crew Area</span>
                         </a>
-                        <a href="radar.html" role="menuitem">
-                            <i class="fa-solid fa-radar"></i>
-                            <span>Live Radar</span>
+                        <a href="join.html" role="menuitem">
+                            <i class="fa-solid fa-book-open"></i>
+                            <span>Pilot Guide</span>
+                        </a>
+                        <a href="https://newsky.app/airline/ehz/info" target="_blank" rel="noopener noreferrer" role="menuitem">
+                            <i class="fa-solid fa-plane"></i>
+                            <span>NewSky</span>
+                        </a>
+                        <a href="https://discord.gg/ZUcU548fGs" target="_blank" rel="noopener noreferrer" role="menuitem">
+                            <i class="fa-brands fa-discord"></i>
+                            <span>Discord</span>
                         </a>
                     </div>
                 </li>
-                <li><a href="https://newsky.app/airline/ehz/info" target="_blank">NewSky</a></li>
-                <li><a href="https://discord.gg/ZUcU548fGs" target="_blank">Discord</a></li>
             </ul>
         </div>
     </nav>
@@ -473,7 +479,6 @@
             <span class="vatsim-label">Bald auch offiziell als Partner im VATSIM-Netzwerk</span>
             <div class="vatsim-badge">
                 <a href="https://www.vatsim.net" target="_blank" title="VATSIM.net besuchen">
-                    <!-- Lädt die lokale Grafik vatsim-logo.png aus dem Repository -->
                     <img src="vatsim-logo.png" alt="VATSIM Logo">
                 </a>
             </div>
