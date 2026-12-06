@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crew Area – European Horizons</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    :root {
+      --bg-main: #081123;
+      --bg-card: #03060f;
+      --bg-input: #0c1933;
+      --gold: #c59b27;
+      --gold-hover: #ddb43d;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(197, 155, 39, 0.28);
+      --ok: #22c55e;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #102347 0%, var(--bg-main) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem 4rem;
+    }
+    .container { max-width: 1020px; margin: 0 auto; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem;
+    }
+    .brand { font-size: 1.3rem; font-weight: 700; color: var(--gold); letter-spacing: 0.06em; }
+    .nav-links a {
+      color: var(--text); text-decoration: none; margin-left: 1.2rem;
+      font-size: 0.95rem; opacity: 0.85;
+    }
+    .nav-links a:hover { color: var(--gold); opacity: 1; }
+    .card {
+      background: rgba(3, 6, 15, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    h1 { font-size: 1.8rem; color: var(--gold); margin-bottom: 0.4rem; }
+    h2 { font-size: 1.2rem; color: var(--gold); margin-bottom: 0.8rem; }
+    p.sub { color: var(--muted); font-size: 0.95rem; margin-bottom: 1.2rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1.5rem; }
+    .field { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 0.9rem; }
+    label { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+    input, select {
+      background: var(--bg-input); color: var(--text);
+      border: 1px solid #24385e; border-radius: 8px;
+      padding: 0.65rem 0.8rem; font-size: 0.95rem;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--gold); }
+    button {
+      background: var(--gold); color: #081123; border: none;
+      border-radius: 8px; padding: 0.7rem 1.2rem; font-weight: 700;
+      cursor: pointer; font-size: 0.92rem; transition: 0.15s ease;
+    }
+    button:hover { background: var(--gold-hover); }
+    button.secondary {
+      background: #132240; color: var(--gold); border: 1px solid var(--border);
+    }
+    button.success { background: var(--ok); color: #041209; }
+    button.danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
+    .badge {
+      display: inline-block; padding: 0.25rem 0.65rem; border-radius: 999px;
+      background: rgba(197, 155, 39, 0.16); color: var(--gold);
+      border: 1px solid var(--border); font-weight: 700; font-size: 0.85rem;
+    }
+    .tabs { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 1.2rem; }
+    .tab-btn.active { outline: 2px solid var(--text); }
+    .row-item {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 1rem; padding: 0.9rem 1rem;
+      background: var(--bg-input); border-radius: 10px; margin-bottom: 0.7rem;
+      border: 1px solid rgba(148, 163, 184, 0.15);
+    }
+    .msg { margin-top: 0.7rem; font-size: 0.9rem; color: var(--gold); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="brand"><i class="fa-solid fa-plane-up"></i> EUROPEAN HORIZONS</div>
+      <div class="nav-links">
+        <a href="index.html">Start</a>
+        <a href="crew.html">Crew Area</a>
+        <a href="radar.html">Live Radar</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h1>Crew Area &amp; Flight Dispatch</h1>
+      <p class="sub">Registrieren, einloggen, Flug buchen, SimBrief-OFP planen und den Flug für den EHZ-ACARS starten.</p>
+
+      <!-- LOGIN & REGISTRIERUNG -->
+      <div id="auth-section" class="grid-2">
+        <div>
+          <h2>Piloten-Login</h2>
+          <div class="field">
+            <label for="login-email">Registrierte E-Mail-Adresse</label>
+            <input type="email" id="login-email" placeholder="pilot@beispiel.de" />
+          </div>
+          <button onclick="loginPilot()"><i class="fa-solid fa-right-to-bracket"></i> Einloggen</button>
+          <div id="login-msg" class="msg"></div>
+        </div>
+
+        <div>
+          <h2>Neu bei European Horizons?</h2>
+          <div class="field">
+            <label for="reg-name">Name / Rufname</label>
+            <input type="text" id="reg-name" placeholder="Max Mustermann" />
+          </div>
+          <div class="field">
+            <label for="reg-email">E-Mail-Adresse</label>
+            <input type="email" id="reg-email" placeholder="pilot@beispiel.de" />
+          </div>
+          <div class="field">
+            <label for="reg-simbrief">SimBrief Username (optional)</label>
+            <input type="text" id="reg-simbrief" placeholder="simbrief_user" />
+          </div>
+          <div class="field">
+            <label for="reg-vatsim">VATSIM CID (optional)</label>
+            <input type="text" id="reg-vatsim" placeholder="1234567" />
+          </div>
+          <button onclick="registerPilot()"><i class="fa-solid fa-user-plus"></i> Callsign beantragen</button>
+          <div id="reg-msg" class="msg"></div>
+        </div>
+      </div>
+
+      <!-- EINGELOGGTER PILOT -->
+      <div id="pilot-section" class="hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+          <div>
+            <span class="badge" id="pilot-id-badge">EHZ001</span>
+            <strong id="pilot-name-display" style="font-size:1.15rem; margin-left:0.5rem;">Pilot</strong>
+            <span id="pilot-stats-display" style="color:var(--muted); margin-left:0.8rem; font-size:0.9rem;"></span>
+          </div>
+          <button class="secondary" onclick="logoutPilot()">Ausloggen</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- AKTIVE BUCHUNG -->
+    <div id="active-booking-card" class="card hidden" style="border-color: var(--gold);">
+      <h2>Aktive Buchung</h2>
+      <p id="booking-summary" style="margin-bottom: 1rem; font-size: 1rem;"></p>
+      <div style="display:flex; gap:0.8rem; flex-wrap:wrap;">
+        <button class="secondary" onclick="openSimBrief()">
+          <i class="fa-solid fa-file-lines"></i> In SimBrief planen / anpassen
+        </button>
+        <button class="success" onclick="startFlight()">
+          <i class="fa-solid fa-play"></i> Flug starten (ACARS)
+        </button>
+        <button class="danger" onclick="cancelBooking()">Stornieren</button>
+      </div>
+      <div id="booking-action-msg" class="msg"></div>
+    </div>
+
+    <!-- BUCHUNGSSYSTEM -->
+    <div id="booking-system-card" class="card hidden">
+      <h2>Flug buchen</h2>
+      <div class="tabs">
+        <button id="tab-btn-free" class="tab-btn active" onclick="switchTab('free')">Freier Flug</button>
+        <button id="tab-btn-schedule" class="tab-btn secondary" onclick="switchTab('schedule')">Fester Flugplan</button>
+        <button id="tab-btn-tours" class="tab-btn secondary" onclick="switchTab('tours')">Touren</button>
+      </div>
+
+      <!-- FREIER FLUG -->
+      <div id="panel-free">
+        <div class="grid-2">
+          <div class="field">
+            <label for="free-dep">Abflug (ICAO)</label>
+            <input type="text" id="free-dep" maxlength="4" placeholder="EDDF" />
+          </div>
+          <div class="field">
+            <label for="free-arr">Ziel (ICAO)</label>
+            <input type="text" id="free-arr" maxlength="4" placeholder="EGLL" />
+          </div>
+          <div class="field">
+            <label for="free-ac">Flugzeugmuster</label>
+            <select id="free-ac">
+              <option value="A319">A319</option>
+              <option value="A320" selected>A320</option>
+              <option value="A321">A321</option>
+              <option value="A359">A359</option>
+              <option value="A388">A388</option>
+              <option value="B737">B737</option>
+              <option value="B738">B738</option>
+              <option value="B772">B772</option>
+              <option value="B77W">B77W</option>
+              <option value="B77L">B77L</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="free-custom-cs">Wunsch-Flugnummer (leer = Zufall, z. B. 412 → EHZ412)</label>
+            <input type="text" id="free-custom-cs" maxlength="6" placeholder="z. B. 412 oder 88A" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="free-route">Route (optional)</label>
+          <input type="text" id="free-route" placeholder="DCT / Airways..." />
+        </div>
+        <button onclick="bookFreeFlight()"><i class="fa-solid fa-bookmark"></i> Freien Flug buchen</button>
+      </div>
+
+      <!-- FESTER FLUGPLAN -->
+      <div id="panel-schedule" class="hidden">
+        <div id="schedules-container">Lade Flugplan...</div>
+      </div>
+
+      <!-- TOUREN -->
+      <div id="panel-tours" class="hidden">
+        <div id="tours-container">Lade Touren...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://DEIN-PROJEKT.supabase.co";
+    const SUPABASE_KEY = "DEIN-ANON-PUBLIC-KEY";
+
+    const sbHeaders = {
+      "apikey": SUPABASE_KEY,
+      "Authorization": `Bearer ${SUPABASE_KEY}`,
+      "Content-Type": "application/json",
+      "Prefer": "return=representation"
+    };
+
+    let currentPilot = null;
+    let currentBooking = null;
+
+    function generateFlightCallsign(customInput) {
+      const clean = (customInput || "").trim().toUpperCase().replace(/^EHZ/, "");
+      if (clean.length > 0 && clean.length <= 5) {
+        return "EHZ" + clean;
+      }
+      const num = Math.floor(1000 + Math.random() * 9000);
+      return "EHZ" + num;
+    }
+
+    async function registerPilot() {
+      const fullName = document.getElementById("reg-name").value.trim();
+      const email = document.getElementById("reg-email").value.trim().toLowerCase();
+      const sbUser = document.getElementById("reg-simbrief").value.trim();
+      const vatsimId = document.getElementById("reg-vatsim").value.trim();
+      const msgEl = document.getElementById("reg-msg");
+
+      if (!fullName || !email) {
+        msgEl.textContent = "Bitte Name und E-Mail angeben.";
+        return;
+      }
+
+      try {
+        // Nächste freie Pilot-ID ermitteln
+        const resAll = await fetch(`${SUPABASE_URL}/rest/v1/pilots?select=id&order=id.desc&limit=1`, { headers: sbHeaders });
+        const lastRows = await resAll.json();
+        const nextNum = (lastRows && lastRows.length > 0 ? lastRows[0].id : 0) + 1;
+        const nextPilotId = "EHZ" + String(nextNum).padStart(3, "0");
+
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/pilots`, {
+          method: "POST",
+          headers: sbHeaders,
+          body: JSON.stringify({
+            pilot_id: nextPilotId,
+            full_name: fullName,
+            email: email,
+            simbrief_username: sbUser || null,
+            vatsim_id: vatsimId || null
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          msgEl.textContent = data.message || "Registrierung fehlgeschlagen (E-Mail evtl. schon vergeben).";
+          return;
+        }
+
+        msgEl.textContent = `Registriert! Deine feste Piloten-ID lautet ${nextPilotId}. Du kannst dich jetzt links einloggen.`;
+        document.getElementById("login-email").value = email;
+      } catch (err) {
+        msgEl.textContent = "Verbindungsfehler zu Supabase.";
+      }
+    }
+
+    async function loginPilot() {
+      const email = document.getElementById("login-email").value.trim().toLowerCase();
+      const msgEl = document.getElementById("login-msg");
+      if (!email) {
+        msgEl.textContent = "Bitte E-Mail eingeben.";
+        return;
+      }
+
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/pilots?email=eq.${encodeURIComponent(email)}&select=*`, { headers: sbHeaders });
+      const rows = await res.json();
+      if (!rows || rows.length === 0) {
+        msgEl.textContent = "Kein Pilotenprofil mit dieser E-Mail gefunden.";
+        return;
+      }
+
+      currentPilot = rows[0];
+      localStorage.setItem("ehz_pilot_email", currentPilot.email);
+      renderPilotUI();
+      await loadActiveBooking();
+      await loadSchedulesAndTours();
+    }
+
+    function logoutPilot() {
+      currentPilot = null;
+      currentBooking = null;
+      localStorage.removeItem("ehz_pilot_email");
+      document.getElementById("pilot-section").classList.add("hidden");
+      document.getElementById("active-booking-card").classList.add("hidden");
+      document.getElementById("booking-system-card").classList.add("hidden");
+      document.getElementById("auth-section").classList.remove("hidden");
+    }
+
+    function renderPilotUI() {
+      document.getElementById("auth-section").classList.add("hidden");
+      document.getElementById("pilot-section").classList.remove("hidden");
+      document.getElementById("booking-system-card").classList.remove("hidden");
+      document.getElementById("pilot-id-badge").textContent = currentPilot.pilot_id;
+      document.getElementById("pilot-name-display").textContent = currentPilot.full_name;
+      document.getElementById("pilot-stats-display").textContent =
+        `Flüge: ${currentPilot.total_flights} | Flugzeit: ${currentPilot.total_minutes} Min.`;
+    }
+
+    async function loadActiveBooking() {
+      const url = `${SUPABASE_URL}/rest/v1/bookings?pilot_id=eq.${encodeURIComponent(currentPilot.pilot_id)}&status=in.(BOOKED,IN_FLIGHT)&order=created_at.desc&limit=1`;
+      const res = await fetch(url, { headers: sbHeaders });
+      const rows = await res.json();
+      currentBooking = rows && rows.length > 0 ? rows[0] : null;
+
+      const card = document.getElementById("active-booking-card");
+      if (!currentBooking) {
+        card.classList.add("hidden");
+        return;
+      }
+
+      card.classList.remove("hidden");
+      document.getElementById("booking-summary").innerHTML =
+        `<strong>${currentBooking.flight_callsign}</strong> (${currentBooking.booking_type}) · ` +
+        `<strong>${currentBooking.departure} → ${currentBooking.arrival}</strong> · ` +
+        `Muster: <strong>${currentBooking.aircraft}</strong> · Status: <strong>${currentBooking.status}</strong>`;
+    }
+
+    async function createBooking(payload) {
+      if (currentBooking) {
+        alert("Du hast bereits eine aktive Buchung. Bitte schließe sie ab oder storniere sie zuerst.");
+        return;
+      }
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/bookings`, {
+        method: "POST",
+        headers: sbHeaders,
+        body: JSON.stringify({
+          pilot_id: currentPilot.pilot_id,
+          status: "BOOKED",
+          ...payload
+        })
+      });
+      if (res.ok) {
+        await loadActiveBooking();
+      }
+    }
+
+    async function bookFreeFlight() {
+      const dep = document.getElementById("free-dep").value.trim().toUpperCase();
+      const arr = document.getElementById("free-arr").value.trim().toUpperCase();
+      const ac = document.getElementById("free-ac").value;
+      const customCs = document.getElementById("free-custom-cs").value;
+      const route = document.getElementById("free-route").value.trim().toUpperCase();
+
+      if (dep.length !== 4 || arr.length !== 4) {
+        alert("Bitte gültige 4-Letter-ICAO-Codes für Abflug und Ziel eingeben.");
+        return;
+      }
+
+      await createBooking({
+        flight_callsign: generateFlightCallsign(customCs),
+        departure: dep,
+        arrival: arr,
+        aircraft: ac,
+        route: route,
+        booking_type: "FREE"
+      });
+    }
+
+    async function bookScheduleRow(row, bookingType) {
+      await createBooking({
+        flight_callsign: row.flight_callsign,
+        departure: row.departure,
+        arrival: row.arrival,
+        aircraft: row.aircraft,
+        route: row.route || "",
+        booking_type: bookingType
+      });
+    }
+
+    async function cancelBooking() {
+      if (!currentBooking) return;
+      await fetch(`${SUPABASE_URL}/rest/v1/bookings?id=eq.${currentBooking.id}`, {
+        method: "PATCH",
+        headers: sbHeaders,
+        body: JSON.stringify({ status: "CANCELLED" })
+      });
+      await loadActiveBooking();
+    }
+
+    function openSimBrief() {
+      if (!currentBooking) return;
+      const fltNum = currentBooking.flight_callsign.replace(/^EHZ/, "");
+      const params = new URLSearchParams({
+        airline: "EHZ",
+        fltnum: fltNum,
+        orig: currentBooking.departure,
+        dest: currentBooking.arrival,
+        type: currentBooking.aircraft,
+        route: currentBooking.route || ""
+      });
+      window.open(`https://dispatch.simbrief.com/options/custom?${params.toString()}`, "_blank");
+    }
+
+    async function startFlight() {
+      if (!currentBooking) return;
+      const msgEl = document.getElementById("booking-action-msg");
+
+      await fetch(`${SUPABASE_URL}/rest/v1/bookings?id=eq.${currentBooking.id}`, {
+        method: "PATCH",
+        headers: sbHeaders,
+        body: JSON.stringify({ status: "IN_FLIGHT" })
+      });
+
+      await loadActiveBooking();
+      msgEl.textContent = `Flug ${currentBooking.flight_callsign} ist jetzt IN_FLIGHT. Starte den EHZ-ACARS – deine Buchung und dein SimBrief-OFP werden dort abgeholt.`;
+      window.location.href = `ehz-acars://start?booking_id=${currentBooking.id}`;
+    }
+
+    function switchTab(tabName) {
+      ["free", "schedule", "tours"].forEach(name => {
+        document.getElementById(`panel-${name}`).classList.toggle("hidden", name !== tabName);
+        const btn = document.getElementById(`tab-btn-${name}`);
+        btn.classList.toggle("active", name === tabName);
+        btn.classList.toggle("secondary", name !== tabName);
+      });
+    }
+
+    async function loadSchedulesAndTours() {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/schedules?select=*&order=id.asc`, { headers: sbHeaders });
+      const rows = await res.json();
+      if (!Array.isArray(rows)) return;
+
+      const schedRows = rows.filter(r => !r.tour_name);
+      const tourRows = rows.filter(r => !!r.tour_name);
+
+      renderRows("schedules-container", schedRows, "SCHEDULE");
+      renderRows("tours-container", tourRows, "TOUR");
+    }
+
+    function renderRows(targetId, items, bookingType) {
+      const el = document.getElementById(targetId);
+      if (!items.length) {
+        el.innerHTML = `<p class="sub">Noch keine Einträge in der Tabelle <code>schedules</code> hinterlegt.</p>`;
+        return;
+      }
+      el.innerHTML = "";
+      items.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "row-item";
+        const tourPrefix = item.tour_name ? `<span class="badge">${item.tour_name}</span> ` : "";
+        div.innerHTML = `
+          <div>
+            ${tourPrefix}<strong>${item.flight_callsign}</strong> · ${item.departure} → ${item.arrival}
+            <div style="color:var(--muted); font-size:0.85rem;">Muster: ${item.aircraft}${item.route ? " · Route: " + item.route : ""}</div>
+          </div>
+        `;
+        const btn = document.createElement("button");
+        btn.textContent = "Buchen";
+        btn.onclick = () => bookScheduleRow(item, bookingType);
+        div.appendChild(btn);
+        el.appendChild(div);
+      });
+    }
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      const savedEmail = localStorage.getItem("ehz_pilot_email");
+      if (savedEmail) {
+        document.getElementById("login-email").value = savedEmail;
+        await loginPilot();
+      }
+    });
+  </script>
+</body>
+</html>
