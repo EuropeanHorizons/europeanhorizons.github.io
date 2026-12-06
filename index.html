@@ -83,6 +83,7 @@
         .nav-links {
             list-style: none;
             display: flex;
+            align-items: center;
             gap: 15px;
         }
 
@@ -94,11 +95,99 @@
             padding: 6px 12px;
             border-radius: 6px;
             transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
         }
 
-        .nav-links a:hover, .nav-links a.active {
+        .nav-links > li > a:hover,
+        .nav-links > li > a.active {
             color: var(--livery-gold);
             background: rgba(197, 155, 39, 0.1);
+        }
+
+        /* Dropdown in der Navigationsleiste */
+        .nav-dropdown {
+            position: relative;
+        }
+
+        .nav-dropdown-btn {
+            background: rgba(197, 155, 39, 0.12);
+            color: var(--livery-gold);
+            border: 1px solid var(--border);
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 0.95rem;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.2s ease;
+        }
+
+        .nav-dropdown-btn:hover,
+        .nav-dropdown.open .nav-dropdown-btn {
+            background: rgba(197, 155, 39, 0.22);
+            border-color: var(--livery-gold);
+        }
+
+        .nav-dropdown-btn .fa-chevron-down {
+            font-size: 0.75rem;
+            transition: transform 0.2s ease;
+        }
+
+        .nav-dropdown.open .nav-dropdown-btn .fa-chevron-down {
+            transform: rotate(180deg);
+        }
+
+        .nav-dropdown-menu {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: calc(100% + 8px);
+            min-width: 195px;
+            background: #050b18;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 6px;
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.7);
+            z-index: 1100;
+        }
+
+        .nav-dropdown.open .nav-dropdown-menu {
+            display: block;
+        }
+
+        .nav-dropdown-menu a {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            color: var(--text);
+            font-size: 0.9rem;
+        }
+
+        .nav-dropdown-menu a i {
+            color: var(--livery-gold);
+            width: 16px;
+            text-align: center;
+        }
+
+        .nav-dropdown-menu a:hover {
+            background: rgba(197, 155, 39, 0.14);
+            color: var(--livery-gold);
+        }
+
+        @media (hover: hover) {
+            .nav-dropdown:hover .nav-dropdown-menu {
+                display: block;
+            }
+            .nav-dropdown:hover .nav-dropdown-btn .fa-chevron-down {
+                transform: rotate(180deg);
+            }
         }
 
         header {
@@ -295,7 +384,8 @@
                 justify-content: center;
                 gap: 8px;
             }
-            .nav-links a {
+            .nav-links a,
+            .nav-dropdown-btn {
                 font-size: 0.85rem;
                 padding: 4px 8px;
             }
@@ -314,8 +404,25 @@
             <ul class="nav-links">
                 <li><a href="index.html" class="active">Startseite</a></li>
                 <li><a href="about.html">Über uns</a></li>
-                <li><a href="fleet.html">Flotte & Liveries</a></li>
+                <li><a href="fleet.html">Flotte &amp; Liveries</a></li>
                 <li><a href="join.html">Pilot Guide</a></li>
+                <li class="nav-dropdown" id="ehzOpsNavDropdown">
+                    <button type="button" class="nav-dropdown-btn" aria-expanded="false" aria-haspopup="true">
+                        <i class="fa-solid fa-plane-departure"></i>
+                        <span>Flight Ops</span>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </button>
+                    <div class="nav-dropdown-menu" role="menu">
+                        <a href="crew.html" role="menuitem">
+                            <i class="fa-solid fa-users-gear"></i>
+                            <span>Crew Area</span>
+                        </a>
+                        <a href="radar.html" role="menuitem">
+                            <i class="fa-solid fa-radar"></i>
+                            <span>Live Radar</span>
+                        </a>
+                    </div>
+                </li>
                 <li><a href="https://newsky.app/airline/ehz/info" target="_blank">NewSky</a></li>
                 <li><a href="https://discord.gg/ZUcU548fGs" target="_blank">Discord</a></li>
             </ul>
@@ -380,6 +487,33 @@
             </p>
         </div>
     </footer>
+
+    <script>
+        (function () {
+            const dropdown = document.getElementById("ehzOpsNavDropdown");
+            const button = dropdown.querySelector(".nav-dropdown-btn");
+
+            button.addEventListener("click", function (event) {
+                event.stopPropagation();
+                const isOpen = dropdown.classList.toggle("open");
+                button.setAttribute("aria-expanded", String(isOpen));
+            });
+
+            document.addEventListener("click", function (event) {
+                if (!dropdown.contains(event.target)) {
+                    dropdown.classList.remove("open");
+                    button.setAttribute("aria-expanded", "false");
+                }
+            });
+
+            document.addEventListener("keydown", function (event) {
+                if (event.key === "Escape") {
+                    dropdown.classList.remove("open");
+                    button.setAttribute("aria-expanded", "false");
+                }
+            });
+        })();
+    </script>
 
 </body>
 </html>
