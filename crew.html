@@ -128,7 +128,7 @@
       position: absolute;
       right: 0;
       top: calc(100% + 8px);
-      min-width: 210px;
+      min-width: 220px;
       background: #050b18;
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -168,7 +168,7 @@
       }
     }
 
-    .container { max-width: 1020px; margin: 0 auto; padding: 0 1rem; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 1rem; }
     .card {
       background: rgba(3, 6, 15, 0.9);
       border: 1px solid var(--border);
@@ -232,18 +232,19 @@
     .roster-controls {
       display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;
     }
-    .roster-controls select { width: auto; min-width: 170px; padding: 0.55rem 0.75rem; }
+    .roster-controls select { width: auto; min-width: 190px; padding: 0.55rem 0.75rem; }
     table {
-      width: 100%; border-collapse: collapse; margin-top: 0.85rem; font-size: 0.95rem;
+      width: 100%; border-collapse: collapse; margin-top: 0.85rem; font-size: 0.93rem;
     }
     th, td {
       text-align: left; padding: 0.7rem 0.8rem;
       border-bottom: 1px solid rgba(148, 163, 184, 0.15);
     }
     th {
-      color: var(--gold); font-size: 0.82rem;
+      color: var(--gold); font-size: 0.8rem;
       text-transform: uppercase; letter-spacing: 0.05em;
     }
+    .airport-sub { color: var(--muted); font-size: 0.84rem; display: block; }
     .hidden { display: none; }
 
     @media (max-width: 768px) {
@@ -277,6 +278,14 @@
               <i class="fa-solid fa-users-gear"></i>
               <span>Crew Area</span>
             </a>
+            <a href="FlugBuchung.html" role="menuitem">
+              <i class="fa-solid fa-bookmark"></i>
+              <span>Flug buchen</span>
+            </a>
+            <a href="pilotenliste.html" role="menuitem">
+              <i class="fa-solid fa-users"></i>
+              <span>Pilotenliste</span>
+            </a>
             <a href="https://newsky.app/airline/ehz/info" target="_blank" rel="noopener noreferrer" role="menuitem">
               <i class="fa-solid fa-plane"></i>
               <span>NewSky</span>
@@ -290,11 +299,10 @@
       </ul>
     </div>
   </nav>
-
   <div class="container">
     <div class="card">
       <h1>Crew Area &amp; Flight Dispatch</h1>
-      <p class="sub">Mit deinem Piloten-Account einloggen, Flug buchen, SimBrief-OFP planen und den Flug für den EHZ-ACARS starten.</p>
+      <p class="sub">Mit deinem Piloten-Account einloggen, aktive Buchungen verwalten und deine letzten 10 Flüge einsehen. Flugbuchung und Pilotenliste erreichst du über <strong>Flight Operations</strong>.</p>
 
       <div id="auth-section" style="max-width: 460px;">
         <h2>Piloten-Login</h2>
@@ -321,7 +329,12 @@
             <span id="pilot-hub-badge" class="badge" style="margin-left:0.4rem;">Hub: -</span>
             <span id="pilot-stats-display" style="color:var(--muted); margin-left:0.8rem; font-size:0.9rem;"></span>
           </div>
-          <button class="action-btn secondary" onclick="logoutPilot()">Ausloggen</button>
+          <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+            <a href="FlugBuchung.html" class="action-btn" style="text-decoration:none; display:inline-flex; align-items:center; gap:0.45rem;">
+              <i class="fa-solid fa-bookmark"></i> Flug buchen
+            </a>
+            <button class="action-btn secondary" onclick="logoutPilot()">Ausloggen</button>
+          </div>
         </div>
       </div>
     </div>
@@ -341,89 +354,27 @@
       <div id="booking-action-msg" class="msg"></div>
     </div>
 
-    <div id="booking-system-card" class="card hidden">
-      <h2>Flug buchen</h2>
-      <div class="tabs">
-        <button id="tab-btn-free" class="action-btn tab-btn active" onclick="switchTab('free')">Freier Flug</button>
-        <button id="tab-btn-schedule" class="action-btn tab-btn secondary" onclick="switchTab('schedule')">Fester Flugplan</button>
-        <button id="tab-btn-tours" class="action-btn tab-btn secondary" onclick="switchTab('tours')">Touren</button>
-      </div>
-
-      <div id="panel-free">
-        <div class="grid-2">
-          <div class="field">
-            <label for="free-dep">Abflug (ICAO)</label>
-            <input type="text" id="free-dep" maxlength="4" placeholder="EDDF" />
-          </div>
-          <div class="field">
-            <label for="free-arr">Ziel (ICAO)</label>
-            <input type="text" id="free-arr" maxlength="4" placeholder="EGLL" />
-          </div>
-          <div class="field">
-            <label for="free-ac">Flugzeugmuster</label>
-            <select id="free-ac">
-              <option value="A319">A319</option>
-              <option value="A320" selected>A320</option>
-              <option value="A321">A321</option>
-              <option value="A359">A359</option>
-              <option value="A388">A388</option>
-              <option value="B737">B737</option>
-              <option value="B738">B738</option>
-              <option value="B772">B772</option>
-              <option value="B77W">B77W</option>
-              <option value="B77L">B77L</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="free-custom-cs">Wunsch-Flugnummer (leer = Zufall, z. B. 412 → EHZ412)</label>
-            <input type="text" id="free-custom-cs" maxlength="6" placeholder="z. B. 412 oder 88A" />
-          </div>
-        </div>
-        <div class="field">
-          <label for="free-route">Route (optional)</label>
-          <input type="text" id="free-route" placeholder="DCT / Airways..." />
-        </div>
-        <button class="action-btn" onclick="bookFreeFlight()"><i class="fa-solid fa-bookmark"></i> Freien Flug buchen</button>
-      </div>
-
-      <div id="panel-schedule" class="hidden">
-        <div id="schedules-container">Lade Flugplan...</div>
-      </div>
-
-      <div id="panel-tours" class="hidden">
-        <div id="tours-container">Lade Touren...</div>
-      </div>
-    </div>
-
-    <div class="card">
+    <div id="recent-flights-card" class="card hidden">
       <div class="roster-header">
-        <h2 style="margin-bottom: 0;"><i class="fa-solid fa-users"></i> Pilotroster</h2>
-        <div class="roster-controls">
-          <select id="roster-hub-filter" onchange="loadRoster()" aria-label="Roster nach Hub filtern">
-            <option value="ALL">Alle Hubs (EDDK / EDDB / EDDF / EDDM)</option>
-            <option value="EDDK">Hub EDDK</option>
-            <option value="EDDB">Hub EDDB</option>
-            <option value="EDDF">Hub EDDF</option>
-            <option value="EDDM">Hub EDDM</option>
-          </select>
-          <button class="action-btn secondary" onclick="loadRoster()">
-            <i class="fa-solid fa-rotate"></i> Aktualisieren
-          </button>
-        </div>
+        <h2 style="margin-bottom: 0;"><i class="fa-solid fa-plane-arrival"></i> Letzte 10 Flüge</h2>
+        <button class="action-btn secondary" onclick="loadRecentFlights()">
+          <i class="fa-solid fa-rotate"></i> Aktualisieren
+        </button>
       </div>
       <div style="overflow-x: auto;">
         <table>
           <thead>
             <tr>
-              <th>Vorname</th>
-              <th>Callsign</th>
-              <th>Hub</th>
-              <th>Flugstunden</th>
+              <th>Flugnummer</th>
+              <th>Abflug</th>
+              <th>Ziel</th>
+              <th>Flugzeugtyp</th>
+              <th>Flugdauer</th>
             </tr>
           </thead>
-          <tbody id="roster-body">
+          <tbody id="recent-flights-body">
             <tr>
-              <td colspan="4" style="color: var(--muted);">Lade Pilotroster...</td>
+              <td colspan="5" style="color: var(--muted);">Lade Flugbuch...</td>
             </tr>
           </tbody>
         </table>
@@ -461,9 +412,6 @@
     const SUPABASE_KEY = "sb_publishable_2jvQ8erzzhGjSt8vg_tgXw_cdLE_y6g";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    let currentPilot = null;
-    let currentBooking = null;
-
     function escapeHtml(str) {
       return String(str ?? "")
         .replace(/&/g, "&amp;")
@@ -472,13 +420,66 @@
         .replace(/"/g, "&quot;");
     }
 
-    function generateFlightCallsign(customInput) {
-      const clean = (customInput || "").trim().toUpperCase().replace(/^EHZ/, "");
-      if (clean.length > 0 && clean.length <= 5) {
-        return "EHZ" + clean;
+    const ICAO_CITIES = {
+      EDDF: "Frankfurt",
+      EDDM: "München",
+      EDDB: "Berlin",
+      EDDK: "Köln/Bonn",
+      EDDH: "Hamburg",
+      EDDL: "Düsseldorf",
+      EDDS: "Stuttgart",
+      EDDV: "Hannover",
+      EDDN: "Nürnberg",
+      EDDW: "Bremen",
+      EGLL: "London Heathrow",
+      EGKK: "London Gatwick",
+      EGGW: "London Luton",
+      EGSS: "London Stansted",
+      EGCC: "Manchester",
+      EHAM: "Amsterdam",
+      LFPG: "Paris CDG",
+      LFPO: "Paris Orly",
+      LTFM: "Istanbul",
+      LEMD: "Madrid",
+      LEBL: "Barcelona",
+      LEPA: "Palma de Mallorca",
+      LIRF: "Rom Fiumicino",
+      LIMC: "Mailand Malpensa",
+      LSZH: "Zürich",
+      LOWW: "Wien",
+      EBBR: "Brüssel",
+      EKCH: "Kopenhagen",
+      ESSA: "Stockholm",
+      ENGM: "Oslo",
+      EFHK: "Helsinki",
+      EPWA: "Warschau",
+      LKPR: "Prag",
+      LHBP: "Budapest",
+      LPPT: "Lissabon",
+      LGAV: "Athen"
+    };
+
+    function formatAirport(icao) {
+      const code = String(icao || "").trim().toUpperCase();
+      if (!code) return "-";
+      const city = ICAO_CITIES[code];
+      return city ? `${code} (${city})` : code;
+    }
+
+    let currentPilot = null;
+    let currentBooking = null;
+
+    function formatDuration(flight) {
+      const minutesRaw = flight.flight_minutes ?? flight.duration_minutes ?? flight.total_minutes;
+      if (minutesRaw !== null && minutesRaw !== undefined && minutesRaw !== "") {
+        const mins = Number(minutesRaw);
+        if (!Number.isNaN(mins) && mins >= 0) {
+          const h = Math.floor(mins / 60);
+          const m = Math.round(mins % 60);
+          return `${h}h ${String(m).padStart(2, "0")}m`;
+        }
       }
-      const num = Math.floor(1000 + Math.random() * 9000);
-      return "EHZ" + num;
+      return flight.flight_duration || flight.duration || "-";
     }
 
     async function loadPilotProfileByEmail(email) {
@@ -527,8 +528,7 @@
       msgEl.textContent = "";
       renderPilotUI();
       await loadActiveBooking();
-      await loadSchedulesAndTours();
-      await loadRoster();
+      await loadRecentFlights();
     }
 
     async function logoutPilot() {
@@ -538,15 +538,14 @@
       localStorage.removeItem("ehz_pilot_email");
       document.getElementById("pilot-section").classList.add("hidden");
       document.getElementById("active-booking-card").classList.add("hidden");
-      document.getElementById("booking-system-card").classList.add("hidden");
+      document.getElementById("recent-flights-card").classList.add("hidden");
       document.getElementById("auth-section").classList.remove("hidden");
-      await loadRoster();
     }
 
     function renderPilotUI() {
       document.getElementById("auth-section").classList.add("hidden");
       document.getElementById("pilot-section").classList.remove("hidden");
-      document.getElementById("booking-system-card").classList.remove("hidden");
+      document.getElementById("recent-flights-card").classList.remove("hidden");
       document.getElementById("pilot-id-badge").textContent = currentPilot.pilot_id || "-";
       document.getElementById("pilot-name-display").textContent = currentPilot.full_name || "Pilot";
       document.getElementById("pilot-hub-badge").textContent = `Hub: ${currentPilot.hub || "-"}`;
@@ -581,61 +580,8 @@
       card.classList.remove("hidden");
       document.getElementById("booking-summary").innerHTML =
         `<strong>${escapeHtml(currentBooking.flight_callsign)}</strong> (${escapeHtml(currentBooking.booking_type)}) · ` +
-        `<strong>${escapeHtml(currentBooking.departure)} → ${escapeHtml(currentBooking.arrival)}</strong> · ` +
+        `<strong>${escapeHtml(formatAirport(currentBooking.departure))} → ${escapeHtml(formatAirport(currentBooking.arrival))}</strong> · ` +
         `Muster: <strong>${escapeHtml(currentBooking.aircraft)}</strong> · Status: <strong>${escapeHtml(currentBooking.status)}</strong>`;
-    }
-
-    async function createBooking(payload) {
-      if (currentBooking) {
-        alert("Du hast bereits eine aktive Buchung. Bitte schließe sie ab oder storniere sie zuerst.");
-        return;
-      }
-      const { error } = await sb
-        .from("bookings")
-        .insert({
-          pilot_id: currentPilot.pilot_id,
-          status: "BOOKED",
-          ...payload
-        });
-
-      if (error) {
-        alert("Buchung fehlgeschlagen: " + error.message);
-        return;
-      }
-      await loadActiveBooking();
-    }
-
-    async function bookFreeFlight() {
-      const dep = document.getElementById("free-dep").value.trim().toUpperCase();
-      const arr = document.getElementById("free-arr").value.trim().toUpperCase();
-      const ac = document.getElementById("free-ac").value;
-      const customCs = document.getElementById("free-custom-cs").value;
-      const route = document.getElementById("free-route").value.trim().toUpperCase();
-
-      if (dep.length !== 4 || arr.length !== 4) {
-        alert("Bitte gültige 4-Letter-ICAO-Codes für Abflug und Ziel eingeben.");
-        return;
-      }
-
-      await createBooking({
-        flight_callsign: generateFlightCallsign(customCs),
-        departure: dep,
-        arrival: arr,
-        aircraft: ac,
-        route: route,
-        booking_type: "FREE"
-      });
-    }
-
-    async function bookScheduleRow(row, bookingType) {
-      await createBooking({
-        flight_callsign: row.flight_callsign,
-        departure: row.departure,
-        arrival: row.arrival,
-        aircraft: row.aircraft,
-        route: row.route || "",
-        booking_type: bookingType
-      });
     }
 
     async function cancelBooking() {
@@ -685,102 +631,51 @@
       window.location.href = `ehz-acars://start?booking_id=${currentBooking.id}`;
     }
 
-    function switchTab(tabName) {
-      ["free", "schedule", "tours"].forEach(name => {
-        document.getElementById(`panel-${name}`).classList.toggle("hidden", name !== tabName);
-        const btn = document.getElementById(`tab-btn-${name}`);
-        btn.classList.toggle("active", name === tabName);
-        btn.classList.toggle("secondary", name !== tabName);
-      });
-    }
-
-    async function loadSchedulesAndTours() {
-      const { data: rows, error } = await sb
-        .from("schedules")
-        .select("*")
-        .order("id", { ascending: true });
-
-      if (error || !Array.isArray(rows)) return;
-
-      const schedRows = rows.filter(r => !r.tour_name);
-      const tourRows = rows.filter(r => !!r.tour_name);
-
-      renderRows("schedules-container", schedRows, "SCHEDULE");
-      renderRows("tours-container", tourRows, "TOUR");
-    }
-
-    function renderRows(targetId, items, bookingType) {
-      const el = document.getElementById(targetId);
-      if (!items.length) {
-        el.innerHTML = `<p class="sub">Noch keine Einträge in der Tabelle <code>schedules</code> hinterlegt.</p>`;
-        return;
-      }
-      el.innerHTML = "";
-      items.forEach(item => {
-        const div = document.createElement("div");
-        div.className = "row-item";
-        const tourPrefix = item.tour_name ? `<span class="badge">${escapeHtml(item.tour_name)}</span> ` : "";
-        div.innerHTML = `
-          <div>
-            ${tourPrefix}<strong>${escapeHtml(item.flight_callsign)}</strong> · ${escapeHtml(item.departure)} → ${escapeHtml(item.arrival)}
-            <div style="color:var(--muted); font-size:0.85rem;">Muster: ${escapeHtml(item.aircraft)}${item.route ? " · Route: " + escapeHtml(item.route) : ""}</div>
-          </div>
-        `;
-        const btn = document.createElement("button");
-        btn.className = "action-btn";
-        btn.textContent = "Buchen";
-        btn.onclick = () => bookScheduleRow(item, bookingType);
-        div.appendChild(btn);
-        el.appendChild(div);
-      });
-    }
-
-    async function loadRoster() {
-      const tbody = document.getElementById("roster-body");
-      const selectedHub = document.getElementById("roster-hub-filter").value;
-
-      const { data: { session } } = await sb.auth.getSession();
-      if (!session) {
-        tbody.innerHTML = `<tr><td colspan="4" style="color: var(--muted);">Bitte logge dich ein, um das Pilotroster zu sehen.</td></tr>`;
+    async function loadRecentFlights() {
+      const tbody = document.getElementById("recent-flights-body");
+      if (!currentPilot?.pilot_id) {
+        tbody.innerHTML = `<tr><td colspan="5" style="color: var(--muted);">Bitte einloggen, um deine Flüge zu sehen.</td></tr>`;
         return;
       }
 
       try {
-        let query = sb
-          .from("pilots")
-          .select("full_name,pilot_id,hub,total_minutes,status")
-          .eq("status", "approved")
-          .order("pilot_id", { ascending: true });
-
-        if (selectedHub !== "ALL") {
-          query = query.eq("hub", selectedHub);
-        }
-
-        const { data: rows, error } = await query;
+        const { data: rows, error } = await sb
+          .from("pireps")
+          .select("*")
+          .eq("pilot_id", currentPilot.pilot_id)
+          .order("created_at", { ascending: false })
+          .limit(10);
 
         if (error) {
-          tbody.innerHTML = `<tr><td colspan="4" style="color: #fca5a5;">Roster konnte nicht geladen werden: ${escapeHtml(error.message)}</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="5" style="color: #fca5a5;">Flughistorie konnte nicht geladen werden: ${escapeHtml(error.message)}</td></tr>`;
           return;
         }
         if (!Array.isArray(rows) || rows.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="4" style="color: var(--muted);">Keine freigegebenen Piloten im Roster gefunden.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="5" style="color: var(--muted);">Noch keine abgeschlossenen Flüge vorhanden.</td></tr>`;
           return;
         }
 
-        tbody.innerHTML = rows.map(p => {
-          const firstName = (p.full_name || "-").trim().split(/\s+/)[0];
-          const hours = Number(p.total_minutes ?? 0) / 60;
+        tbody.innerHTML = rows.map(f => {
+          const flightNo = f.flight_callsign || f.flight_number || "-";
+          const depCode = (f.departure || f.origin || "").toUpperCase();
+          const arrCode = (f.arrival || f.destination || "").toUpperCase();
+          const depCity = ICAO_CITIES[depCode] || "";
+          const arrCity = ICAO_CITIES[arrCode] || "";
+          const aircraft = f.aircraft || f.aircraft_type || "-";
+          const duration = formatDuration(f);
+
           return `
             <tr>
-              <td>${escapeHtml(firstName)}</td>
-              <td><strong>${escapeHtml(p.pilot_id || "-")}</strong></td>
-              <td>${escapeHtml(p.hub || "-")}</td>
-              <td>${hours.toFixed(1)} h</td>
+              <td><strong>${escapeHtml(flightNo)}</strong></td>
+              <td><strong>${escapeHtml(depCode || "-")}</strong>${depCity ? `<span class="airport-sub">${escapeHtml(depCity)}</span>` : ""}</td>
+              <td><strong>${escapeHtml(arrCode || "-")}</strong>${arrCity ? `<span class="airport-sub">${escapeHtml(arrCity)}</span>` : ""}</td>
+              <td>${escapeHtml(aircraft)}</td>
+              <td>${escapeHtml(duration)}</td>
             </tr>
           `;
         }).join("");
       } catch (_) {
-        tbody.innerHTML = `<tr><td colspan="4" style="color: #fca5a5;">Verbindungsfehler beim Laden des Rosters.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" style="color: #fca5a5;">Verbindungsfehler beim Laden der letzten 10 Flüge.</td></tr>`;
       }
     }
 
@@ -794,10 +689,9 @@
           currentPilot = pilotRow;
           renderPilotUI();
           await loadActiveBooking();
-          await loadSchedulesAndTours();
+          await loadRecentFlights();
         }
       }
-      await loadRoster();
     });
   </script>
 </body>
