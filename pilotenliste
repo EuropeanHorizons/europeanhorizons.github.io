@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pilotenliste – European Horizons</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg-main: #081123;
+      --bg-card: #03060f;
+      --bg-input: #0c1933;
+      --gold: #c59b27;
+      --gold-hover: #ddb43d;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(197, 155, 39, 0.28);
+      --ok: #22c55e;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #102347 0%, var(--bg-main) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 0 0 4rem;
+    }
+
+    .navbar {
+      background: rgba(8, 17, 35, 0.95);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      padding: 0.75rem 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .nav-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+    .nav-logo img {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--gold);
+      object-fit: cover;
+    }
+    .nav-links {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 6px 12px;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .nav-links > li > a:hover,
+    .nav-links > li > a.active {
+      color: var(--gold);
+      background: rgba(197, 155, 39, 0.1);
+    }
+    .nav-dropdown { position: relative; }
+    .nav-dropdown::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 100%;
+      height: 10px;
+    }
+    .nav-dropdown-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.2s ease;
+    }
+    .nav-dropdown-btn:hover,
+    .nav-dropdown.open .nav-dropdown-btn {
+      color: var(--gold);
+      background: rgba(197, 155, 39, 0.1);
+    }
+    .nav-dropdown-btn .fa-chevron-down {
+      font-size: 0.75rem;
+      transition: transform 0.2s ease;
+    }
+    .nav-dropdown.open .nav-dropdown-btn .fa-chevron-down {
+      transform: rotate(180deg);
+    }
+    .nav-dropdown-menu {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      min-width: 220px;
+      background: #050b18;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.7);
+      z-index: 1100;
+    }
+    .nav-dropdown.open .nav-dropdown-menu { display: block; }
+    .nav-dropdown-menu a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 0.9rem;
+      width: 100%;
+    }
+    .nav-dropdown-menu a i {
+      color: var(--gold);
+      width: 16px;
+      text-align: center;
+    }
+    .nav-dropdown-menu a:hover,
+    .nav-dropdown-menu a.active {
+      background: rgba(197, 155, 39, 0.14);
+      color: var(--gold);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .nav-dropdown:hover .nav-dropdown-menu,
+      .nav-dropdown:focus-within .nav-dropdown-menu {
+        display: block;
+      }
+      .nav-dropdown:hover .nav-dropdown-btn .fa-chevron-down,
+      .nav-dropdown:focus-within .nav-dropdown-btn .fa-chevron-down {
+        transform: rotate(180deg);
+      }
+    }
+
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 1rem; }
+    .card {
+      background: rgba(3, 6, 15, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    h1 { font-size: 1.8rem; color: var(--gold); margin-bottom: 0.4rem; }
+    h2 { font-size: 1.2rem; color: var(--gold); margin-bottom: 0.8rem; }
+    p.sub { color: var(--muted); font-size: 0.95rem; margin-bottom: 1.2rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1.5rem; }
+    .field { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 0.9rem; }
+    label { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+    input, select {
+      background: var(--bg-input); color: var(--text);
+      border: 1px solid #24385e; border-radius: 8px;
+      padding: 0.65rem 0.8rem; font-size: 0.95rem;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--gold); }
+    button.action-btn {
+      background: var(--gold); color: #081123; border: none;
+      border-radius: 8px; padding: 0.7rem 1.2rem; font-weight: 700;
+      cursor: pointer; font-size: 0.92rem; transition: 0.15s ease;
+    }
+    button.action-btn:hover { background: var(--gold-hover); }
+    button.secondary {
+      background: #132240; color: var(--gold); border: 1px solid var(--border);
+    }
+    button.success { background: var(--ok); color: #041209; }
+    button.danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
+    .badge {
+      display: inline-block; padding: 0.25rem 0.65rem; border-radius: 999px;
+      background: rgba(197, 155, 39, 0.16); color: var(--gold);
+      border: 1px solid var(--border); font-weight: 700; font-size: 0.85rem;
+    }
+    .tabs { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 1.2rem; }
+    .tab-btn.active { outline: 2px solid var(--text); }
+    .row-item {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 1rem; padding: 0.9rem 1rem;
+      background: var(--bg-input); border-radius: 10px; margin-bottom: 0.7rem;
+      border: 1px solid rgba(148, 163, 184, 0.15);
+    }
+    .msg { margin-top: 0.7rem; font-size: 0.9rem; color: var(--gold); }
+    .register-hint {
+      margin-top: 0.9rem;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .register-hint a {
+      color: var(--gold);
+      text-decoration: underline;
+      font-weight: 600;
+    }
+    .register-hint a:hover { color: var(--gold-hover); }
+    .roster-header {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 1rem;
+    }
+    .roster-controls {
+      display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;
+    }
+    .roster-controls select { width: auto; min-width: 190px; padding: 0.55rem 0.75rem; }
+    table {
+      width: 100%; border-collapse: collapse; margin-top: 0.85rem; font-size: 0.93rem;
+    }
+    th, td {
+      text-align: left; padding: 0.7rem 0.8rem;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+    }
+    th {
+      color: var(--gold); font-size: 0.8rem;
+      text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .airport-sub { color: var(--muted); font-size: 0.84rem; display: block; }
+    .hidden { display: none; }
+
+    @media (max-width: 768px) {
+      .nav-container { flex-direction: column; gap: 10px; }
+      .nav-links { flex-wrap: wrap; justify-content: center; gap: 8px; }
+      .nav-links a, .nav-dropdown-btn { font-size: 0.85rem; padding: 4px 8px; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo">
+        <img src="ChatGPT Image 17. Sept. 2026, 14_11_25.png" alt="EHZ Logo" />
+        <span>European Horizons</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html">Startseite</a></li>
+        <li><a href="about.html">Über uns</a></li>
+        <li><a href="fleet.html">Flotte &amp; Liveries</a></li>
+        <li><a href="radar.html">Live Radar</a></li>
+        <li><a href="join.html">Pilot Guide</a></li>
+        <li><a href="register.html">Register</a></li>
+        <li class="nav-dropdown" id="ehzOpsNavDropdown">
+          <button type="button" class="nav-dropdown-btn" aria-expanded="false" aria-haspopup="true">
+            <span>Flight Operations</span>
+            <i class="fa-solid fa-chevron-down"></i>
+          </button>
+          <div class="nav-dropdown-menu" role="menu">
+            <a href="crew.html" role="menuitem">
+              <i class="fa-solid fa-users-gear"></i>
+              <span>Crew Area</span>
+            </a>
+            <a href="FlugBuchung.html" role="menuitem">
+              <i class="fa-solid fa-bookmark"></i>
+              <span>Flug buchen</span>
+            </a>
+            <a href="pilotenliste.html" class="active" role="menuitem">
+              <i class="fa-solid fa-users"></i>
+              <span>Pilotenliste</span>
+            </a>
+            <a href="https://newsky.app/airline/ehz/info" target="_blank" rel="noopener noreferrer" role="menuitem">
+              <i class="fa-solid fa-plane"></i>
+              <span>NewSky</span>
+            </a>
+            <a href="https://discord.gg/ZUcU548fGs" target="_blank" rel="noopener noreferrer" role="menuitem">
+              <i class="fa-brands fa-discord"></i>
+              <span>Discord</span>
+            </a>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </nav>
+  <div class="container">
+    <div class="card">
+      <div class="roster-header">
+        <div>
+          <h1 style="margin-bottom:0.2rem;"><i class="fa-solid fa-users"></i> Pilotenliste</h1>
+          <p class="sub" style="margin-bottom:0;">Übersicht aller freigegebenen Piloten von European Horizons.</p>
+        </div>
+        <div class="roster-controls">
+          <select id="roster-hub-filter" onchange="loadRoster()" aria-label="Roster nach Hub filtern">
+            <option value="ALL">Alle Hubs (EDDK / EDDB / EDDF / EDDM)</option>
+            <option value="EDDK">Hub EDDK (Köln/Bonn)</option>
+            <option value="EDDB">Hub EDDB (Berlin)</option>
+            <option value="EDDF">Hub EDDF (Frankfurt)</option>
+            <option value="EDDM">Hub EDDM (München)</option>
+          </select>
+          <button class="action-btn secondary" onclick="loadRoster()">
+            <i class="fa-solid fa-rotate"></i> Aktualisieren
+          </button>
+        </div>
+      </div>
+      <div style="overflow-x: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Vorname</th>
+              <th>Callsign</th>
+              <th>Hub</th>
+              <th>Flugstunden</th>
+            </tr>
+          </thead>
+          <tbody id="roster-body">
+            <tr>
+              <td colspan="4" style="color: var(--muted);">Lade Pilotroster...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const dropdown = document.getElementById("ehzOpsNavDropdown");
+      const button = dropdown.querySelector(".nav-dropdown-btn");
+
+      button.addEventListener("click", function (event) {
+        event.stopPropagation();
+        const isOpen = dropdown.classList.toggle("open");
+        button.setAttribute("aria-expanded", String(isOpen));
+      });
+
+      document.addEventListener("click", function (event) {
+        if (!dropdown.contains(event.target)) {
+          dropdown.classList.remove("open");
+          button.setAttribute("aria-expanded", "false");
+        }
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+          dropdown.classList.remove("open");
+          button.setAttribute("aria-expanded", "false");
+        }
+      });
+    })();
+
+    const SUPABASE_URL = "https://jigjkmazyjovyaawfrba.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_2jvQ8erzzhGjSt8vg_tgXw_cdLE_y6g";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    const ICAO_CITIES = {
+      EDDF: "Frankfurt",
+      EDDM: "München",
+      EDDB: "Berlin",
+      EDDK: "Köln/Bonn",
+      EDDH: "Hamburg",
+      EDDL: "Düsseldorf",
+      EDDS: "Stuttgart",
+      EDDV: "Hannover",
+      EDDN: "Nürnberg",
+      EDDW: "Bremen",
+      EGLL: "London Heathrow",
+      EGKK: "London Gatwick",
+      EGGW: "London Luton",
+      EGSS: "London Stansted",
+      EGCC: "Manchester",
+      EHAM: "Amsterdam",
+      LFPG: "Paris CDG",
+      LFPO: "Paris Orly",
+      LTFM: "Istanbul",
+      LEMD: "Madrid",
+      LEBL: "Barcelona",
+      LEPA: "Palma de Mallorca",
+      LIRF: "Rom Fiumicino",
+      LIMC: "Mailand Malpensa",
+      LSZH: "Zürich",
+      LOWW: "Wien",
+      EBBR: "Brüssel",
+      EKCH: "Kopenhagen",
+      ESSA: "Stockholm",
+      ENGM: "Oslo",
+      EFHK: "Helsinki",
+      EPWA: "Warschau",
+      LKPR: "Prag",
+      LHBP: "Budapest",
+      LPPT: "Lissabon",
+      LGAV: "Athen"
+    };
+
+    function formatAirport(icao) {
+      const code = String(icao || "").trim().toUpperCase();
+      if (!code) return "-";
+      const city = ICAO_CITIES[code];
+      return city ? `${code} (${city})` : code;
+    }
+
+    async function loadRoster() {
+      const tbody = document.getElementById("roster-body");
+      const selectedHub = document.getElementById("roster-hub-filter").value;
+
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) {
+        tbody.innerHTML = `<tr><td colspan="4" style="color: var(--muted);">Bitte logge dich in der <a href="crew.html" style="color:var(--gold);">Crew Area</a> ein, um die Pilotenliste zu sehen.</td></tr>`;
+        return;
+      }
+
+      try {
+        let query = sb
+          .from("pilots")
+          .select("full_name,pilot_id,hub,total_minutes,status")
+          .eq("status", "approved")
+          .order("pilot_id", { ascending: true });
+
+        if (selectedHub !== "ALL") {
+          query = query.eq("hub", selectedHub);
+        }
+
+        const { data: rows, error } = await query;
+
+        if (error) {
+          tbody.innerHTML = `<tr><td colspan="4" style="color: #fca5a5;">Roster konnte nicht geladen werden: ${escapeHtml(error.message)}</td></tr>`;
+          return;
+        }
+        if (!Array.isArray(rows) || rows.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="4" style="color: var(--muted);">Keine freigegebenen Piloten im Roster gefunden.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = rows.map(p => {
+          const firstName = (p.full_name || "-").trim().split(/\s+/)[0];
+          const hours = Number(p.total_minutes ?? 0) / 60;
+          const hubCode = (p.hub || "").toUpperCase();
+          const hubText = hubCode ? formatAirport(hubCode) : "-";
+          return `
+            <tr>
+              <td>${escapeHtml(firstName)}</td>
+              <td><strong>${escapeHtml(p.pilot_id || "-")}</strong></td>
+              <td>${escapeHtml(hubText)}</td>
+              <td>${hours.toFixed(1)} h</td>
+            </tr>
+          `;
+        }).join("");
+      } catch (_) {
+        tbody.innerHTML = `<tr><td colspan="4" style="color: #fca5a5;">Verbindungsfehler beim Laden des Rosters.</td></tr>`;
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", loadRoster);
+  </script>
+</body>
+</html>
