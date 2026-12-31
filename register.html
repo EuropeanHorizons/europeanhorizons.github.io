@@ -90,6 +90,14 @@
       background: rgba(197, 155, 39, 0.1);
     }
     .nav-dropdown { position: relative; }
+    .nav-dropdown::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 100%;
+      height: 10px;
+    }
     .nav-dropdown-btn {
       background: transparent;
       color: var(--muted);
@@ -151,9 +159,15 @@
       background: rgba(197, 155, 39, 0.14);
       color: var(--gold);
     }
-    @media (hover: hover) {
-      .nav-dropdown:hover .nav-dropdown-menu { display: block; }
-      .nav-dropdown:hover .nav-dropdown-btn .fa-chevron-down { transform: rotate(180deg); }
+    @media (hover: hover) and (pointer: fine) {
+      .nav-dropdown:hover .nav-dropdown-menu,
+      .nav-dropdown:focus-within .nav-dropdown-menu {
+        display: block;
+      }
+      .nav-dropdown:hover .nav-dropdown-btn .fa-chevron-down,
+      .nav-dropdown:focus-within .nav-dropdown-btn .fa-chevron-down {
+        transform: rotate(180deg);
+      }
     }
 
     .container { max-width: 720px; margin: 0 auto; padding: 0 1rem; }
@@ -175,248 +189,4 @@
       height: 1px;
       overflow: hidden;
     }
-    label { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
-    input, select {
-      background: var(--bg-input); color: var(--text);
-      border: 1px solid #24385e; border-radius: 8px;
-      padding: 0.7rem 0.85rem; font-size: 0.95rem;
-    }
-    input:focus, select:focus { outline: none; border-color: var(--gold); }
-    button {
-      background: var(--gold); color: #081123; border: none;
-      border-radius: 8px; padding: 0.8rem 1.4rem; font-weight: 700;
-      cursor: pointer; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 8px;
-    }
-    button:hover { background: var(--gold-hover); }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-    .msg {
-      margin-top: 1rem;
-      padding: 0.85rem 1rem;
-      border-radius: 8px;
-      font-size: 0.92rem;
-      display: none;
-    }
-    .msg.show { display: block; }
-    .msg.ok {
-      background: var(--ok-bg);
-      border: 1px solid var(--ok-border);
-      color: var(--ok-text);
-    }
-    .msg.err {
-      background: rgba(239, 68, 68, 0.14);
-      border: 1px solid rgba(239, 68, 68, 0.45);
-      color: #fecaca;
-    }
-
-    @media (max-width: 768px) {
-      .nav-container { flex-direction: column; gap: 10px; }
-      .nav-links { flex-wrap: wrap; justify-content: center; gap: 8px; }
-      .nav-links a, .nav-dropdown-btn { font-size: 0.85rem; padding: 4px 8px; }
-    }
-  </style>
-</head>
-<body>
-  <nav class="navbar">
-    <div class="nav-container">
-      <a href="index.html" class="nav-logo">
-        <img src="ChatGPT Image 17. Sept. 2026, 14_11_25.png" alt="EHZ Logo" />
-        <span>European Horizons</span>
-      </a>
-      <ul class="nav-links">
-        <li><a href="index.html">Startseite</a></li>
-        <li><a href="about.html">Über uns</a></li>
-        <li><a href="fleet.html">Flotte &amp; Liveries</a></li>
-        <li><a href="radar.html">Live Radar</a></li>
-        <li><a href="join.html">Pilot-Guide</a></li>
-        <li class="nav-dropdown" id="ehzOpsNavDropdown">
-          <button type="button" class="nav-dropdown-btn" aria-expanded="false" aria-haspopup="true">
-            <span>Flight Operations</span>
-            <i class="fa-solid fa-chevron-down"></i>
-          </button>
-          <div class="nav-dropdown-menu" role="menu">
-            <a href="register.html" class="active" role="menuitem">
-              <i class="fa-solid fa-user-plus"></i>
-              <span>Registrieren</span>
-            </a>
-            <a href="crew.html" role="menuitem">
-              <i class="fa-solid fa-users-gear"></i>
-              <span>Crew Area</span>
-            </a>
-            <a href="https://newsky.app/airline/ehz/info" target="_blank" rel="noopener noreferrer" role="menuitem">
-              <i class="fa-solid fa-plane"></i>
-              <span>NewSky</span>
-            </a>
-            <a href="https://discord.gg/ZUcU548fGs" target="_blank" rel="noopener noreferrer" role="menuitem">
-              <i class="fa-brands fa-discord"></i>
-              <span>Discord</span>
-            </a>
-          </div>
-        </li>
-      </ul>
-    </div>
-  </nav>
-
-  <div class="container">
-    <div class="card">
-      <h1>Piloten-Registrierung</h1>
-      <p class="sub">Registriere dich direkt auf der Website mit deinem Wunsch-Hub und deinem eigenen Passwort. Nach der Registrierung kannst du dich in der Crew Area einloggen.</p>
-
-      <form id="register-form" onsubmit="registerPilot(event)">
-        <!-- Honeypot gegen Bots -->
-        <div class="hp-field" aria-hidden="true">
-          <label for="reg-website">Website</label>
-          <input type="text" id="reg-website" name="website" tabindex="-1" autocomplete="off" />
-        </div>
-
-        <div class="field">
-          <label for="reg-name">Name / Rufname</label>
-          <input type="text" id="reg-name" required placeholder="Max Mustermann" />
-        </div>
-
-        <div class="grid-2">
-          <div class="field">
-            <label for="reg-email">E-Mail-Adresse</label>
-            <input type="email" id="reg-email" required placeholder="pilot@beispiel.de" />
-          </div>
-          <div class="field">
-            <label for="reg-hub">Heimat-Hub</label>
-            <select id="reg-hub" required>
-              <option value="">Bitte Hub wählen...</option>
-              <option value="EDDK">EDDK – Köln/Bonn</option>
-              <option value="EDDB">EDDB – Berlin Brandenburg</option>
-              <option value="EDDF">EDDF – Frankfurt am Main</option>
-              <option value="EDDM">EDDM – München</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div class="field">
-            <label for="reg-password">Passwort (mind. 8 Zeichen)</label>
-            <input type="password" id="reg-password" minlength="8" required placeholder="••••••••" />
-          </div>
-          <div class="field">
-            <label for="reg-password-confirm">Passwort wiederholen</label>
-            <input type="password" id="reg-password-confirm" minlength="8" required placeholder="••••••••" />
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div class="field">
-            <label for="reg-simbrief">SimBrief Username (optional)</label>
-            <input type="text" id="reg-simbrief" placeholder="simbrief_user" />
-          </div>
-          <div class="field">
-            <label for="reg-vatsim">VATSIM CID (optional)</label>
-            <input type="text" id="reg-vatsim" placeholder="1234567" />
-          </div>
-        </div>
-
-        <button type="submit" id="reg-submit-btn"><i class="fa-solid fa-user-plus"></i> Registrierung abschließen</button>
-        <div id="reg-msg" class="msg" role="status" aria-live="polite"></div>
-      </form>
-    </div>
-  </div>
-
-  <script>
-    (function () {
-      const dropdown = document.getElementById("ehzOpsNavDropdown");
-      const button = dropdown.querySelector(".nav-dropdown-btn");
-
-      button.addEventListener("click", function (event) {
-        event.stopPropagation();
-        const isOpen = dropdown.classList.toggle("open");
-        button.setAttribute("aria-expanded", String(isOpen));
-      });
-
-      document.addEventListener("click", function (event) {
-        if (!dropdown.contains(event.target)) {
-          dropdown.classList.remove("open");
-          button.setAttribute("aria-expanded", "false");
-        }
-      });
-
-      document.addEventListener("keydown", function (event) {
-        if (event.key === "Escape") {
-          dropdown.classList.remove("open");
-          button.setAttribute("aria-expanded", "false");
-        }
-      });
-    })();
-
-    const SUPABASE_URL = "https://jigjkmazyjovyaawfrba.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_2jvQ8erzzhGjSt8vg_tgXw_cdLE_y6g";
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-    const ALLOWED_HUBS = new Set(["EDDK", "EDDB", "EDDF", "EDDM"]);
-
-    function showRegMessage(type, htmlText) {
-      const msgEl = document.getElementById("reg-msg");
-      msgEl.className = `msg show ${type}`;
-      msgEl.innerHTML = htmlText;
-    }
-
-    async function registerPilot(e) {
-      e.preventDefault();
-
-      const honeypot = document.getElementById("reg-website").value.trim();
-      if (honeypot) {
-        showRegMessage("err", "Registrierung konnte nicht verarbeitet werden.");
-        return;
-      }
-
-      const fullName = document.getElementById("reg-name").value.trim();
-      const email = document.getElementById("reg-email").value.trim().toLowerCase();
-      const hub = document.getElementById("reg-hub").value;
-      const password = document.getElementById("reg-password").value;
-      const passwordConfirm = document.getElementById("reg-password-confirm").value;
-      const sbUser = document.getElementById("reg-simbrief").value.trim();
-      const vatsimId = document.getElementById("reg-vatsim").value.trim();
-      const submitBtn = document.getElementById("reg-submit-btn");
-
-      if (!ALLOWED_HUBS.has(hub)) {
-        showRegMessage("err", "Bitte wähle einen gültigen Heimat-Hub aus.");
-        return;
-      }
-
-      if (password !== passwordConfirm) {
-        showRegMessage("err", "Die Passwörter stimmen nicht überein.");
-        return;
-      }
-
-      if (vatsimId && !/^\d{4,10}$/.test(vatsimId)) {
-        showRegMessage("err", "Bitte eine gültige VATSIM CID (nur Ziffern) angeben.");
-        return;
-      }
-
-      submitBtn.disabled = true;
-
-      try {
-        const redirectUrl = new URL("crew.html", window.location.href).href;
-
-        // 1. Account in Supabase Auth anlegen (verschickt Aktivierungs-E-Mail)
-        const { data: authData, error: authError } = await sb.auth.signUp({
-          email,
-          password,
-          options: {
-            emailRedirectTo: redirectUrl,
-            data: {
-              full_name: fullName,
-              hub
-            }
-          }
-        });
-
-        if (authError) {
-          showRegMessage("err", "Registrierung fehlgeschlagen: " + authError.message);
-          return;
-        }
-
-        // 2. Profildaten in pilots speichern (löst Database Webhook -> Edge Function aus)
-        const userId = authData?.user?.id ?? null;
-
-        const insertQuery = sb.from("pilots").insert({
-          ...(userId ? { user_id: userId } : {}),
-          full_name: fullName,
-          email,
-          hub,
+    label { font-size: 0.85rem;
