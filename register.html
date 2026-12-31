@@ -356,11 +356,6 @@
       msgEl.innerHTML = htmlText;
     }
 
-    function generatePilotId() {
-      const suffix = Math.floor(100 + Math.random() * 900);
-      return `EHZ${suffix}`;
-    }
-
     async function registerPilot(e) {
       e.preventDefault();
 
@@ -417,41 +412,11 @@
           return;
         }
 
-      // 2. Profildaten in pilots speichern (löst Database Webhook -> Edge Function aus)
-const userId = authData?.user?.id ?? null;
+        // 2. Profildaten in pilots speichern (löst Database Webhook -> Edge Function aus)
+        const userId = authData?.user?.id ?? null;
 
-const { error: dbError } = await sb.from("pilots").insert({
-  ...(userId ? { user_id: userId } : {}),
-  full_name: fullName,
-  email,
-  hub,
-  simbrief_username: sbUser || null,
-  vatsim_id: vatsimId || null,
-  status: "pending"
-});
-
-        if (dbError) {
-          showRegMessage(
-            "err",
-            "Auth-Account wurde angelegt, aber das Profil konnte nicht gespeichert werden: " + dbError.message
-          );
-          return;
-        }
-
-        showRegMessage(
-          "ok",
-          `Registrierung erfolgreich! Deine vorläufige Piloten-ID lautet <strong>${pilotId}</strong>. Bitte prüfe dein Postfach (und den Spam-Ordner) für die Aktivierungs-E-Mail.`
-        );
-        document.getElementById("register-form").reset();
-      } catch (err) {
-        showRegMessage("err", "Unerwarteter Fehler: " + (err?.message || String(err)));
-      } finally {
-        submitBtn.disabled = false;
-      }
-    }
-  </script>
-</body>
-</html>
-
-
-
+        const insertQuery = sb.from("pilots").insert({
+          ...(userId ? { user_id: userId } : {}),
+          full_name: fullName,
+          email,
+          hub,
