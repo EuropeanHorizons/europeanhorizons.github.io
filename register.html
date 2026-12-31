@@ -417,13 +417,11 @@
           return;
         }
 
-       // 2. Profildaten in pilots speichern (löst Database Webhook -> Edge Function aus)
-const pilotId = generatePilotId();
+      // 2. Profildaten in pilots speichern (löst Database Webhook -> Edge Function aus)
 const userId = authData?.user?.id ?? null;
 
 const { error: dbError } = await sb.from("pilots").insert({
   ...(userId ? { user_id: userId } : {}),
-  pilot_id: pilotId,
   full_name: fullName,
   email,
   hub,
