@@ -88,6 +88,14 @@
       background: rgba(197, 155, 39, 0.1);
     }
     .nav-dropdown { position: relative; }
+    .nav-dropdown::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 100%;
+      height: 10px;
+    }
     .nav-dropdown-btn {
       background: transparent;
       color: var(--muted);
@@ -149,9 +157,15 @@
       background: rgba(197, 155, 39, 0.14);
       color: var(--gold);
     }
-    @media (hover: hover) {
-      .nav-dropdown:hover .nav-dropdown-menu { display: block; }
-      .nav-dropdown:hover .nav-dropdown-btn .fa-chevron-down { transform: rotate(180deg); }
+    @media (hover: hover) and (pointer: fine) {
+      .nav-dropdown:hover .nav-dropdown-menu,
+      .nav-dropdown:focus-within .nav-dropdown-menu {
+        display: block;
+      }
+      .nav-dropdown:hover .nav-dropdown-btn .fa-chevron-down,
+      .nav-dropdown:focus-within .nav-dropdown-btn .fa-chevron-down {
+        transform: rotate(180deg);
+      }
     }
 
     .container { max-width: 1020px; margin: 0 auto; padding: 0 1rem; }
@@ -302,7 +316,7 @@
       <div id="pilot-section" class="hidden">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
           <div>
-            <span class="badge" id="pilot-id-badge">EHZ001</span>
+            <span class="badge" id="pilot-id-badge">001</span>
             <strong id="pilot-name-display" style="font-size:1.15rem; margin-left:0.5rem;">Pilot</strong>
             <span id="pilot-hub-badge" class="badge" style="margin-left:0.4rem;">Hub: -</span>
             <span id="pilot-stats-display" style="color:var(--muted); margin-left:0.8rem; font-size:0.9rem;"></span>
@@ -447,13 +461,6 @@
     const SUPABASE_KEY = "sb_publishable_2jvQ8erzzhGjSt8vg_tgXw_cdLE_y6g";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    const sbHeaders = {
-      "apikey": SUPABASE_KEY,
-      "Authorization": `Bearer ${SUPABASE_KEY}`,
-      "Content-Type": "application/json",
-      "Prefer": "return=representation"
-    };
-
     let currentPilot = null;
     let currentBooking = null;
 
@@ -475,9 +482,17 @@
     }
 
     async function loadPilotProfileByEmail(email) {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/pilots?email=eq.${encodeURIComponent(email)}&select=*`, { headers: sbHeaders });
-      const rows = await res.json();
-      return Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
+      const { data, error } = await sb
+        .from("pilots")
+        .select("*")
+        .eq("email", email)
+        .maybeSingle();
+
+      if (error) {
+        console.error("Fehler beim Laden des Pilotenprofils:", error);
+        return null;
+      }
+      return data;
     }
 
     async function loginPilot() {
@@ -509,9 +524,11 @@
 
       currentPilot = pilotRow;
       localStorage.setItem("ehz_pilot_email", currentPilot.email);
+      msgEl.textContent = "";
       renderPilotUI();
       await loadActiveBooking();
       await loadSchedulesAndTours();
+      await loadRoster();
     }
 
     async function logoutPilot() {
@@ -523,24 +540,37 @@
       document.getElementById("active-booking-card").classList.add("hidden");
       document.getElementById("booking-system-card").classList.add("hidden");
       document.getElementById("auth-section").classList.remove("hidden");
+      await loadRoster();
     }
 
     function renderPilotUI() {
       document.getElementById("auth-section").classList.add("hidden");
       document.getElementById("pilot-section").classList.remove("hidden");
       document.getElementById("booking-system-card").classList.remove("hidden");
-      document.getElementById("pilot-id-badge").textContent = currentPilot.pilot_id;
-      document.getElementById("pilot-name-display").textContent = currentPilot.full_name;
+      document.getElementById("pilot-id-badge").textContent = currentPilot.pilot_id || "-";
+      document.getElementById("pilot-name-display").textContent = currentPilot.full_name || "Pilot";
       document.getElementById("pilot-hub-badge").textContent = `Hub: ${currentPilot.hub || "-"}`;
       document.getElementById("pilot-stats-display").textContent =
         `Flüge: ${currentPilot.total_flights ?? 0} | Flugzeit: ${currentPilot.total_minutes ?? 0} Min.`;
     }
 
     async function loadActiveBooking() {
-      const url = `${SUPABASE_URL}/rest/v1/bookings?pilot_id=eq.${encodeURIComponent(currentPilot.pilot_id)}&status=in.(BOOKED,IN_FLIGHT)&order=created_at.desc&limit=1`;
-      const res = await fetch(url, { headers: sbHeaders });
-      const rows = await res.json();
-      currentBooking = Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
+      if (!currentPilot?.pilot_id) return;
+
+      const { data, error } = await sb
+        .from("bookings")
+        .select("*")
+        .eq("pilot_id", currentPilot.pilot_id)
+        .in("status", ["BOOKED", "IN_FLIGHT"])
+        .order("created_at", { ascending: false })
+        .limit(1);
+
+      if (error) {
+        console.error("Fehler beim Laden der Buchung:", error);
+        return;
+      }
+
+      currentBooking = Array.isArray(data) && data.length > 0 ? data[0] : null;
 
       const card = document.getElementById("active-booking-card");
       if (!currentBooking) {
@@ -560,18 +590,19 @@
         alert("Du hast bereits eine aktive Buchung. Bitte schließe sie ab oder storniere sie zuerst.");
         return;
       }
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/bookings`, {
-        method: "POST",
-        headers: sbHeaders,
-        body: JSON.stringify({
+      const { error } = await sb
+        .from("bookings")
+        .insert({
           pilot_id: currentPilot.pilot_id,
           status: "BOOKED",
           ...payload
-        })
-      });
-      if (res.ok) {
-        await loadActiveBooking();
+        });
+
+      if (error) {
+        alert("Buchung fehlgeschlagen: " + error.message);
+        return;
       }
+      await loadActiveBooking();
     }
 
     async function bookFreeFlight() {
@@ -609,11 +640,15 @@
 
     async function cancelBooking() {
       if (!currentBooking) return;
-      await fetch(`${SUPABASE_URL}/rest/v1/bookings?id=eq.${currentBooking.id}`, {
-        method: "PATCH",
-        headers: sbHeaders,
-        body: JSON.stringify({ status: "CANCELLED" })
-      });
+      const { error } = await sb
+        .from("bookings")
+        .update({ status: "CANCELLED" })
+        .eq("id", currentBooking.id);
+
+      if (error) {
+        alert("Stornierung fehlgeschlagen: " + error.message);
+        return;
+      }
       await loadActiveBooking();
     }
 
@@ -635,11 +670,15 @@
       if (!currentBooking) return;
       const msgEl = document.getElementById("booking-action-msg");
 
-      await fetch(`${SUPABASE_URL}/rest/v1/bookings?id=eq.${currentBooking.id}`, {
-        method: "PATCH",
-        headers: sbHeaders,
-        body: JSON.stringify({ status: "IN_FLIGHT" })
-      });
+      const { error } = await sb
+        .from("bookings")
+        .update({ status: "IN_FLIGHT" })
+        .eq("id", currentBooking.id);
+
+      if (error) {
+        msgEl.textContent = "Flug konnte nicht gestartet werden: " + error.message;
+        return;
+      }
 
       await loadActiveBooking();
       msgEl.textContent = `Flug ${currentBooking.flight_callsign} ist jetzt IN_FLIGHT. Starte den EHZ-ACARS – deine Buchung und dein SimBrief-OFP werden dort abgeholt.`;
@@ -656,9 +695,12 @@
     }
 
     async function loadSchedulesAndTours() {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/schedules?select=*&order=id.asc`, { headers: sbHeaders });
-      const rows = await res.json();
-      if (!Array.isArray(rows)) return;
+      const { data: rows, error } = await sb
+        .from("schedules")
+        .select("*")
+        .order("id", { ascending: true });
+
+      if (error || !Array.isArray(rows)) return;
 
       const schedRows = rows.filter(r => !r.tour_name);
       const tourRows = rows.filter(r => !!r.tour_name);
@@ -696,37 +738,53 @@
     async function loadRoster() {
       const tbody = document.getElementById("roster-body");
       const selectedHub = document.getElementById("roster-hub-filter").value;
-      let url = `${SUPABASE_URL}/rest/v1/pilot_roster?select=first_name,pilot_callsign,hub,flight_hours`;
-      if (selectedHub !== "ALL") {
-        url += `&hub=eq.${encodeURIComponent(selectedHub)}`;
+
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) {
+        tbody.innerHTML = `<tr><td colspan="4" style="color: var(--muted);">Bitte logge dich ein, um das Pilotroster zu sehen.</td></tr>`;
+        return;
       }
 
       try {
-        const res = await fetch(url, { headers: sbHeaders });
-        const rows = await res.json();
-        if (!res.ok || !Array.isArray(rows)) {
-          tbody.innerHTML = `<tr><td colspan="4" style="color: #fca5a5;">Roster konnte nicht geladen werden.</td></tr>`;
+        let query = sb
+          .from("pilots")
+          .select("full_name,pilot_id,hub,total_minutes,status")
+          .eq("status", "approved")
+          .order("pilot_id", { ascending: true });
+
+        if (selectedHub !== "ALL") {
+          query = query.eq("hub", selectedHub);
+        }
+
+        const { data: rows, error } = await query;
+
+        if (error) {
+          tbody.innerHTML = `<tr><td colspan="4" style="color: #fca5a5;">Roster konnte nicht geladen werden: ${escapeHtml(error.message)}</td></tr>`;
           return;
         }
-        if (rows.length === 0) {
+        if (!Array.isArray(rows) || rows.length === 0) {
           tbody.innerHTML = `<tr><td colspan="4" style="color: var(--muted);">Keine freigegebenen Piloten im Roster gefunden.</td></tr>`;
           return;
         }
-        tbody.innerHTML = rows.map(p => `
-          <tr>
-            <td>${escapeHtml(p.first_name || "-")}</td>
-            <td><strong>${escapeHtml(p.pilot_callsign || "-")}</strong></td>
-            <td>${escapeHtml(p.hub || "-")}</td>
-            <td>${Number(p.flight_hours ?? 0).toFixed(1)} h</td>
-          </tr>
-        `).join("");
+
+        tbody.innerHTML = rows.map(p => {
+          const firstName = (p.full_name || "-").trim().split(/\s+/)[0];
+          const hours = Number(p.total_minutes ?? 0) / 60;
+          return `
+            <tr>
+              <td>${escapeHtml(firstName)}</td>
+              <td><strong>${escapeHtml(p.pilot_id || "-")}</strong></td>
+              <td>${escapeHtml(p.hub || "-")}</td>
+              <td>${hours.toFixed(1)} h</td>
+            </tr>
+          `;
+        }).join("");
       } catch (_) {
         tbody.innerHTML = `<tr><td colspan="4" style="color: #fca5a5;">Verbindungsfehler beim Laden des Rosters.</td></tr>`;
       }
     }
 
     window.addEventListener("DOMContentLoaded", async () => {
-      await loadRoster();
       const { data: { session } } = await sb.auth.getSession();
       const email = session?.user?.email || localStorage.getItem("ehz_pilot_email");
       if (session?.user?.email && email) {
@@ -739,6 +797,7 @@
           await loadSchedulesAndTours();
         }
       }
+      await loadRoster();
     });
   </script>
 </body>
