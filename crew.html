@@ -205,13 +205,19 @@
       background: rgba(197, 155, 39, 0.16); color: var(--gold);
       border: 1px solid var(--border); font-weight: 700; font-size: 0.85rem;
     }
-    .tabs { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 1.2rem; }
-    .tab-btn.active { outline: 2px solid var(--text); }
-    .row-item {
-      display: flex; justify-content: space-between; align-items: center;
-      flex-wrap: wrap; gap: 1rem; padding: 0.9rem 1rem;
-      background: var(--bg-input); border-radius: 10px; margin-bottom: 0.7rem;
-      border: 1px solid rgba(148, 163, 184, 0.15);
+    .profile-inline-form {
+      display: flex;
+      gap: 0.75rem;
+      align-items: end;
+      flex-wrap: wrap;
+      margin-top: 1.15rem;
+      padding-top: 1.15rem;
+      border-top: 1px solid rgba(148, 163, 184, 0.15);
+    }
+    .profile-inline-form .field {
+      margin-bottom: 0;
+      flex: 1;
+      min-width: 240px;
     }
     .msg { margin-top: 0.7rem; font-size: 0.9rem; color: var(--gold); }
     .register-hint {
@@ -229,10 +235,6 @@
       display: flex; justify-content: space-between; align-items: center;
       flex-wrap: wrap; gap: 1rem;
     }
-    .roster-controls {
-      display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;
-    }
-    .roster-controls select { width: auto; min-width: 190px; padding: 0.55rem 0.75rem; }
     table {
       width: 100%; border-collapse: collapse; margin-top: 0.85rem; font-size: 0.93rem;
     }
@@ -333,6 +335,17 @@
             <button class="action-btn secondary" onclick="logoutPilot()">Ausloggen</button>
           </div>
         </div>
+
+        <div class="profile-inline-form">
+          <div class="field">
+            <label for="simbrief-username-input">SimBrief-Username (für OFP-Abruf im ACARS)</label>
+            <input type="text" id="simbrief-username-input" placeholder="z. B. dein SimBrief-Benutzername" />
+          </div>
+          <button type="button" class="action-btn secondary" onclick="saveSimBriefUsername()">
+            <i class="fa-solid fa-floppy-disk"></i> SimBrief-Username speichern
+          </button>
+        </div>
+        <div id="simbrief-profile-msg" class="msg"></div>
       </div>
     </div>
 
@@ -483,6 +496,42 @@
     let currentPilot = null;
     let currentBooking = null;
 
+    function syncPilotSimBriefCache(pilotRow) {
+      const sbUser = String(pilotRow?.simbrief_username || "").trim();
+      const input = document.getElementById("simbrief-username-input");
+      if (input) input.value = sbUser;
+      if (sbUser) {
+        localStorage.setItem("ehz_sb_user", sbUser);
+      }
+    }
+
+    async function saveSimBriefUsername() {
+      const msgEl = document.getElementById("simbrief-profile-msg");
+      if (!currentPilot?.id) return;
+
+      const sbUser = document.getElementById("simbrief-username-input").value.trim();
+      const { data, error } = await sb
+        .from("pilots")
+        .update({ simbrief_username: sbUser || null })
+        .eq("id", currentPilot.id)
+        .select("*")
+        .maybeSingle();
+
+      if (error) {
+        msgEl.textContent = "Speichern fehlgeschlagen: " + error.message;
+        return;
+      }
+
+      currentPilot = data || { ...currentPilot, simbrief_username: sbUser || null };
+      if (sbUser) {
+        localStorage.setItem("ehz_sb_user", sbUser);
+        msgEl.textContent = `SimBrief-Username "${sbUser}" gespeichert und für den ACARS vorgemerkt.`;
+      } else {
+        localStorage.removeItem("ehz_sb_user");
+        msgEl.textContent = "SimBrief-Username entfernt.";
+      }
+    }
+
     function formatDuration(flight) {
       const minutesRaw = flight.flight_minutes ?? flight.duration_minutes ?? flight.total_minutes;
       if (minutesRaw !== null && minutesRaw !== undefined && minutesRaw !== "") {
@@ -539,6 +588,7 @@
 
       currentPilot = pilotRow;
       localStorage.setItem("ehz_pilot_email", currentPilot.email);
+      syncPilotSimBriefCache(currentPilot);
       msgEl.textContent = "";
       renderPilotUI();
       await loadActiveBooking();
@@ -550,6 +600,7 @@
       currentPilot = null;
       currentBooking = null;
       localStorage.removeItem("ehz_pilot_email");
+      document.getElementById("simbrief-profile-msg").textContent = "";
       document.getElementById("pilot-section").classList.add("hidden");
       document.getElementById("active-booking-card").classList.add("hidden");
       document.getElementById("recent-flights-card").classList.add("hidden");
@@ -707,6 +758,7 @@
         const pilotRow = await loadPilotProfileByEmail(email);
         if (pilotRow && (!pilotRow.status || pilotRow.status === "approved")) {
           currentPilot = pilotRow;
+          syncPilotSimBriefCache(currentPilot);
           renderPilotUI();
           await loadActiveBooking();
           await loadRecentFlights();
