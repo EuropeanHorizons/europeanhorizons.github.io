@@ -198,8 +198,13 @@
     button.secondary {
       background: #132240; color: var(--gold); border: 1px solid var(--border);
     }
-    button.success { background: var(--ok); color: #041209; }
     button.danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
+    button.copy-btn {
+      background: #132240; color: var(--gold); border: 1px solid var(--border);
+      border-radius: 6px; padding: 0.25rem 0.6rem; font-size: 0.78rem;
+      font-weight: 600; cursor: pointer; margin-left: 0.5rem;
+    }
+    button.copy-btn:hover { background: rgba(197, 155, 39, 0.18); }
     .badge {
       display: inline-block; padding: 0.25rem 0.65rem; border-radius: 999px;
       background: rgba(197, 155, 39, 0.16); color: var(--gold);
@@ -213,38 +218,21 @@
       background: var(--bg-input); border-radius: 10px; margin-bottom: 0.7rem;
       border: 1px solid rgba(148, 163, 184, 0.15);
     }
-    .msg { margin-top: 0.7rem; font-size: 0.9rem; color: var(--gold); }
-    .register-hint {
-      margin-top: 0.9rem;
-      font-size: 0.9rem;
-      color: var(--muted);
+    .airframe-box {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 0.5rem;
+      background: rgba(197, 155, 39, 0.08);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.8rem;
+      font-size: 0.86rem;
+      margin-top: 0.2rem;
     }
-    .register-hint a {
+    .airframe-box code {
       color: var(--gold);
-      text-decoration: underline;
       font-weight: 600;
     }
-    .register-hint a:hover { color: var(--gold-hover); }
-    .roster-header {
-      display: flex; justify-content: space-between; align-items: center;
-      flex-wrap: wrap; gap: 1rem;
-    }
-    .roster-controls {
-      display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;
-    }
-    .roster-controls select { width: auto; min-width: 190px; padding: 0.55rem 0.75rem; }
-    table {
-      width: 100%; border-collapse: collapse; margin-top: 0.85rem; font-size: 0.93rem;
-    }
-    th, td {
-      text-align: left; padding: 0.7rem 0.8rem;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.15);
-    }
-    th {
-      color: var(--gold); font-size: 0.8rem;
-      text-transform: uppercase; letter-spacing: 0.05em;
-    }
-    .airport-sub { color: var(--muted); font-size: 0.84rem; display: block; }
+    .msg { margin-top: 0.7rem; font-size: 0.9rem; color: var(--gold); }
     .hidden { display: none; }
 
     @media (max-width: 768px) {
@@ -344,28 +332,52 @@
             <small id="arr-city-hint" style="color:var(--muted);"></small>
           </div>
           <div class="field">
-            <label for="free-ac">Flugzeugmuster</label>
-            <select id="free-ac">
-              <option value="A319">A319</option>
-              <option value="A320" selected>A320</option>
-              <option value="A321">A321</option>
-              <option value="A359">A359</option>
-              <option value="A388">A388</option>
-              <option value="B737">B737</option>
-              <option value="B738">B738</option>
-              <option value="B772">B772</option>
-              <option value="B77W">B77W</option>
-              <option value="B77L">B77L</option>
+            <label for="free-ac-type">1. Flugzeugtyp</label>
+            <select id="free-ac-type" onchange="updateRegistrationOptions()">
+              <optgroup label="Airbus">
+                <option value="A319_IAE">A319 (IAE)</option>
+                <option value="A319_CFM">A319 (CFM)</option>
+                <option value="A320_CFM" selected>A320 (CFM SL)</option>
+                <option value="A320_IAE">A320 (IAE SL)</option>
+                <option value="A321_CFM">A321 (CFM SL)</option>
+                <option value="A333">A330-300</option>
+                <option value="A343">A340-300</option>
+                <option value="A346">A340-600</option>
+                <option value="A359">A350-900</option>
+                <option value="A35K">A350-1000</option>
+                <option value="A388">A380-800</option>
+              </optgroup>
+              <optgroup label="Boeing">
+                <option value="B738">B737-800</option>
+                <option value="B739">B737-900</option>
+                <option value="B772">B777-200</option>
+                <option value="B77L">B777-F</option>
+                <option value="B77W">B777-300ER</option>
+              </optgroup>
+              <optgroup label="Business / VIP">
+                <option value="GLEX">Global Jet (iniBuilds · GLEX)</option>
+              </optgroup>
             </select>
+            <small id="ac-simbrief-hint" style="color:var(--muted);"></small>
+          </div>
+          <div class="field">
+            <label for="free-reg">2. Passende Registrierung</label>
+            <select id="free-reg" onchange="updateAirframeInfo()"></select>
+            <div id="airframe-info-box" class="airframe-box">
+              <span id="airframe-text">-</span>
+              <button type="button" id="copy-airframe-btn" class="copy-btn hidden" onclick="copyAirframeId()">
+                <i class="fa-regular fa-copy"></i> ID kopieren
+              </button>
+            </div>
           </div>
           <div class="field">
             <label for="free-custom-cs">Wunsch-Flugnummer (leer = Zufall, z. B. 412 → EHZ412)</label>
             <input type="text" id="free-custom-cs" maxlength="6" placeholder="z. B. 412 oder 88A" />
           </div>
-        </div>
-        <div class="field">
-          <label for="free-route">Route (optional)</label>
-          <input type="text" id="free-route" placeholder="DCT / Airways..." />
+          <div class="field">
+            <label for="free-route">Route (optional)</label>
+            <input type="text" id="free-route" placeholder="DCT / Airways..." />
+          </div>
         </div>
         <button class="action-btn" onclick="bookFreeFlight()"><i class="fa-solid fa-bookmark"></i> Freien Flug buchen</button>
       </div>
@@ -410,6 +422,215 @@
     const SUPABASE_KEY = "sb_publishable_2jvQ8erzzhGjSt8vg_tgXw_cdLE_y6g";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+    const FLEET_CONFIG = {
+      A319_IAE: {
+        label: "A319 (IAE)",
+        simbriefType: "A319",
+        engine: "IAE Engines",
+        aircraft: [
+          { reg: "D-AIHA", airframeId: "691371_1791835245896" },
+          { reg: "D-AIHB", airframeId: "691371_1791835299528" }
+        ]
+      },
+      A319_CFM: {
+        label: "A319 (CFM)",
+        simbriefType: "A319",
+        engine: "CFM Engines",
+        aircraft: [
+          { reg: "D-AIHC", airframeId: "80_1722530034323" },
+          { reg: "D-AIHD", airframeId: "80_1722530034323" }
+        ]
+      },
+      A320_CFM: {
+        label: "A320 (CFM SL)",
+        simbriefType: "A320",
+        engine: "CFM Engines SL",
+        aircraft: [
+          { reg: "D-AIHK", airframeId: "691371_1791835459969" },
+          { reg: "D-AIHL", airframeId: "691371_1791835536103" },
+          { reg: "D-AIHM", airframeId: "691371_1791835596801" }
+        ]
+      },
+      A320_IAE: {
+        label: "A320 (IAE SL)",
+        simbriefType: "A320",
+        engine: "IAE Engines SL",
+        aircraft: [
+          { reg: "D-AIHN", airframeId: "80_1730058455324" },
+          { reg: "D-AIHO", airframeId: "80_1730058455324" }
+        ]
+      },
+      A321_CFM: {
+        label: "A321 (CFM SL)",
+        simbriefType: "A321",
+        engine: "CFM Engines SL",
+        aircraft: [
+          { reg: "D-AIHY", airframeId: "691371_1791835774583" },
+          { reg: "D-AIHZ", airframeId: "691371_1791835834401" }
+        ]
+      },
+      A333: {
+        label: "A330-300",
+        simbriefType: "A333",
+        engine: "A330-300",
+        aircraft: [
+          { reg: "D-AXHD", airframeId: "347385_1731589289356" },
+          { reg: "D-AXHC", airframeId: "347385_1731589289356" }
+        ]
+      },
+      A343: {
+        label: "A340-300",
+        simbriefType: "A343",
+        engine: "A340-300",
+        aircraft: [
+          { reg: "D-AXHE", airframeId: "793675_1797691407475" },
+          { reg: "D-AXHF", airframeId: "793675_1797691407475" }
+        ]
+      },
+      A346: {
+        label: "A340-600",
+        simbriefType: "A346",
+        engine: "A340-600",
+        aircraft: [
+          { reg: "D-AQXX", airframeId: "691371_1796758312693" },
+          { reg: "D-AQXA", airframeId: "691371_1796758312693" }
+        ]
+      },
+      A359: {
+        label: "A350-900",
+        simbriefType: "A359",
+        engine: "A350-900",
+        aircraft: [
+          { reg: "D-ADAE", airframeId: "691371_1796065352889" },
+          { reg: "D-ADAF", airframeId: "691371_1796065352889" }
+        ]
+      },
+      A35K: {
+        label: "A350-1000",
+        simbriefType: "A35K",
+        engine: "A350-1000",
+        aircraft: [
+          { reg: "D-AQAB", airframeId: "691371_1796065428426" },
+          { reg: "D-AQAC", airframeId: "691371_1796065428426" }
+        ]
+      },
+      A388: {
+        label: "A380-800",
+        simbriefType: "A388",
+        engine: "iniBuilds A380 (CI 15)",
+        aircraft: [
+          { reg: "D-AQXB", airframeId: null, note: "iniBuilds A380-800 Airframe nutzen, CI auf 15" },
+          { reg: "D-AQXC", airframeId: null, note: "iniBuilds A380-800 Airframe nutzen, CI auf 15" }
+        ]
+      },
+      B738: {
+        label: "B737-800",
+        simbriefType: "B738",
+        engine: "B737-800",
+        aircraft: [
+          { reg: "D-AJAA", airframeId: "691371_1796065771078" },
+          { reg: "D-AJAB", airframeId: "691371_1796065771078" }
+        ]
+      },
+      B739: {
+        label: "B737-900",
+        simbriefType: "B739",
+        engine: "B737-900",
+        aircraft: [
+          { reg: "D-AGGR", airframeId: "746599_1768334804982" },
+          { reg: "D-AGGS", airframeId: "746599_1768334804982" }
+        ]
+      },
+      B772: {
+        label: "B777-200",
+        simbriefType: "B772",
+        engine: "B777-200",
+        aircraft: [
+          { reg: "D-AWAX", airframeId: "691371_1796065557304" },
+          { reg: "D-AWAY", airframeId: "691371_1796065557304" }
+        ]
+      },
+      B77L: {
+        label: "B777-F",
+        simbriefType: "B77L",
+        engine: "B777-F",
+        aircraft: [
+          { reg: "D-AHFZ", airframeId: "691371_1796065977978" },
+          { reg: "D-AHFY", airframeId: "691371_1796065977978" }
+        ]
+      },
+      B77W: {
+        label: "B777-300ER",
+        simbriefType: "B77W",
+        engine: "B777-300ER",
+        aircraft: [
+          { reg: "D-ASBN", airframeId: "691371_1796065656071" },
+          { reg: "D-ASBO", airframeId: "691371_1796065656071" }
+        ]
+      },
+      GLEX: {
+        label: "Global Jet (iniBuilds)",
+        simbriefType: "GLEX",
+        engine: "iniBuilds Global Jet",
+        aircraft: [
+          { reg: "D-AVPP", airframeId: "691371_1796583776576" }
+        ]
+      }
+    };
+
+    let currentSelectedAirframeId = null;
+
+    function updateRegistrationOptions() {
+      const typeKey = document.getElementById("free-ac-type").value;
+      const cfg = FLEET_CONFIG[typeKey] || FLEET_CONFIG.A320_CFM;
+      const regSelect = document.getElementById("free-reg");
+
+      regSelect.innerHTML = "";
+      cfg.aircraft.forEach(item => {
+        const opt = document.createElement("option");
+        opt.value = item.reg;
+        opt.textContent = item.reg;
+        regSelect.appendChild(opt);
+      });
+
+      document.getElementById("ac-simbrief-hint").textContent =
+        `SimBrief-Typ: ${cfg.simbriefType} · ${cfg.engine} · ${cfg.aircraft.length} Registrierung(en)`;
+
+      updateAirframeInfo();
+    }
+
+    function updateAirframeInfo() {
+      const typeKey = document.getElementById("free-ac-type").value;
+      const reg = document.getElementById("free-reg").value;
+      const cfg = FLEET_CONFIG[typeKey] || FLEET_CONFIG.A320_CFM;
+      const ac = cfg.aircraft.find(a => a.reg === reg) || cfg.aircraft[0];
+      const textEl = document.getElementById("airframe-text");
+      const copyBtn = document.getElementById("copy-airframe-btn");
+
+      if (ac?.airframeId) {
+        currentSelectedAirframeId = ac.airframeId;
+        textEl.innerHTML = `SB Airframe: <code>${escapeHtml(ac.airframeId)}</code>`;
+        copyBtn.classList.remove("hidden");
+      } else {
+        currentSelectedAirframeId = null;
+        textEl.innerHTML = `SB Airframe: <code>${escapeHtml(ac?.note || "Standard in SimBrief wählen")}</code>`;
+        copyBtn.classList.add("hidden");
+      }
+    }
+
+    async function copyAirframeId() {
+      if (!currentSelectedAirframeId) return;
+      try {
+        await navigator.clipboard.writeText(currentSelectedAirframeId);
+        const btn = document.getElementById("copy-airframe-btn");
+        const old = btn.innerHTML;
+        btn.innerHTML = `<i class="fa-solid fa-check"></i> Kopiert`;
+        setTimeout(() => { btn.innerHTML = old; }, 1400);
+      } catch {
+        prompt("Airframe-ID kopieren:", currentSelectedAirframeId);
+      }
+    }
+
     function escapeHtml(str) {
       return String(str ?? "")
         .replace(/&/g, "&amp;")
@@ -419,42 +640,15 @@
     }
 
     const ICAO_CITIES = {
-      EDDF: "Frankfurt",
-      EDDM: "München",
-      EDDB: "Berlin",
-      EDDK: "Köln/Bonn",
-      EDDH: "Hamburg",
-      EDDL: "Düsseldorf",
-      EDDS: "Stuttgart",
-      EDDV: "Hannover",
-      EDDN: "Nürnberg",
-      EDDW: "Bremen",
-      EGLL: "London Heathrow",
-      EGKK: "London Gatwick",
-      EGGW: "London Luton",
-      EGSS: "London Stansted",
-      EGCC: "Manchester",
-      EHAM: "Amsterdam",
-      LFPG: "Paris CDG",
-      LFPO: "Paris Orly",
-      LTFM: "Istanbul",
-      LEMD: "Madrid",
-      LEBL: "Barcelona",
-      LEPA: "Palma de Mallorca",
-      LIRF: "Rom Fiumicino",
-      LIMC: "Mailand Malpensa",
-      LSZH: "Zürich",
-      LOWW: "Wien",
-      EBBR: "Brüssel",
-      EKCH: "Kopenhagen",
-      ESSA: "Stockholm",
-      ENGM: "Oslo",
-      EFHK: "Helsinki",
-      EPWA: "Warschau",
-      LKPR: "Prag",
-      LHBP: "Budapest",
-      LPPT: "Lissabon",
-      LGAV: "Athen"
+      EDDF: "Frankfurt", EDDM: "München", EDDB: "Berlin", EDDK: "Köln/Bonn",
+      EDDH: "Hamburg", EDDL: "Düsseldorf", EDDS: "Stuttgart", EDDV: "Hannover",
+      EDDN: "Nürnberg", EDDW: "Bremen", EGLL: "London Heathrow", EGKK: "London Gatwick",
+      EGGW: "London Luton", EGSS: "London Stansted", EGCC: "Manchester", EHAM: "Amsterdam",
+      LFPG: "Paris CDG", LFPO: "Paris Orly", LTFM: "Istanbul", LEMD: "Madrid",
+      LEBL: "Barcelona", LEPA: "Palma de Mallorca", LIRF: "Rom Fiumicino", LIMC: "Mailand Malpensa",
+      LSZH: "Zürich", LOWW: "Wien", EBBR: "Brüssel", EKCH: "Kopenhagen",
+      ESSA: "Stockholm", ENGM: "Oslo", EFHK: "Helsinki", EPWA: "Warschau",
+      LKPR: "Prag", LHBP: "Budapest", LPPT: "Lissabon", LGAV: "Athen"
     };
 
     function formatAirport(icao) {
@@ -505,7 +699,9 @@
       document.getElementById("booking-summary").innerHTML =
         `<strong>${escapeHtml(currentBooking.flight_callsign)}</strong> (${escapeHtml(currentBooking.booking_type)}) · ` +
         `<strong>${escapeHtml(formatAirport(currentBooking.departure))} → ${escapeHtml(formatAirport(currentBooking.arrival))}</strong> · ` +
-        `Muster: <strong>${escapeHtml(currentBooking.aircraft)}</strong> · Status: <strong>${escapeHtml(currentBooking.status)}</strong>`;
+        `Muster: <strong>${escapeHtml(currentBooking.aircraft)}</strong>` +
+        `${currentBooking.route ? ` · ${escapeHtml(currentBooking.route)}` : ""} · ` +
+        `Status: <strong>${escapeHtml(currentBooking.status)}</strong>`;
     }
 
     async function createBooking(payload) {
@@ -531,21 +727,28 @@
     async function bookFreeFlight() {
       const dep = document.getElementById("free-dep").value.trim().toUpperCase();
       const arr = document.getElementById("free-arr").value.trim().toUpperCase();
-      const ac = document.getElementById("free-ac").value;
+      const typeKey = document.getElementById("free-ac-type").value;
+      const cfg = FLEET_CONFIG[typeKey] || FLEET_CONFIG.A320_CFM;
+      const reg = document.getElementById("free-reg").value;
+      const ac = cfg.aircraft.find(a => a.reg === reg) || cfg.aircraft[0];
       const customCs = document.getElementById("free-custom-cs").value;
-      const route = document.getElementById("free-route").value.trim().toUpperCase();
+      const routeInput = document.getElementById("free-route").value.trim().toUpperCase();
 
       if (dep.length !== 4 || arr.length !== 4) {
         alert("Bitte gültige 4-Letter-ICAO-Codes für Abflug und Ziel eingeben.");
         return;
       }
 
+      const afTag = ac?.airframeId ? `SB/${ac.airframeId}` : `SB/INIBUILDS_CI15`;
+      const meta = `REG/${reg} ${afTag}`;
+      const routeWithMeta = routeInput ? `${routeInput} (${meta})` : meta;
+
       await createBooking({
         flight_callsign: generateFlightCallsign(customCs),
         departure: dep,
         arrival: arr,
-        aircraft: ac,
-        route: route,
+        aircraft: cfg.simbriefType,
+        route: routeWithMeta,
         booking_type: "FREE"
       });
     }
@@ -623,6 +826,8 @@
     }
 
     window.addEventListener("DOMContentLoaded", async () => {
+      updateRegistrationOptions();
+
       const gate = document.getElementById("auth-gate");
       const { data: { session } } = await sb.auth.getSession();
       const email = session?.user?.email;
