@@ -463,6 +463,23 @@
       return city ? `${code} (${city})` : code;
     }
 
+    function extractRegistration(route) {
+      const match = String(route || "").match(/\bREG\/([A-Z0-9-]+)\b/i);
+      return match ? match[1].toUpperCase() : null;
+    }
+
+    function sanitizeRouteForSimBrief(route) {
+      const cleaned = String(route || "")
+        .replace(/\(?\bREG\/[A-Z0-9-]+\b[^)]*\)?/gi, "")
+        .replace(/\bSB\/[A-Z0-9_]+\b/gi, "")
+        .replace(/\(\s*\)/g, "")
+        .replace(/\s{2,}/g, " ")
+        .trim();
+
+      if (!cleaned || cleaned === "DCT") return "";
+      return cleaned;
+    }
+
     let currentPilot = null;
     let currentBooking = null;
 
@@ -574,11 +591,14 @@
         return;
       }
 
+      const reg = extractRegistration(currentBooking.route);
       card.classList.remove("hidden");
       document.getElementById("booking-summary").innerHTML =
         `<strong>${escapeHtml(currentBooking.flight_callsign)}</strong> (${escapeHtml(currentBooking.booking_type)}) · ` +
         `<strong>${escapeHtml(formatAirport(currentBooking.departure))} → ${escapeHtml(formatAirport(currentBooking.arrival))}</strong> · ` +
-        `Muster: <strong>${escapeHtml(currentBooking.aircraft)}</strong> · Status: <strong>${escapeHtml(currentBooking.status)}</strong>`;
+        `Muster: <strong>${escapeHtml(currentBooking.aircraft)}</strong>` +
+        `${reg ? ` · Reg: <strong>${escapeHtml(reg)}</strong>` : ""} · ` +
+        `Status: <strong>${escapeHtml(currentBooking.status)}</strong>`;
     }
 
     async function cancelBooking() {
@@ -598,14 +618,17 @@
     function openSimBrief() {
       if (!currentBooking) return;
       const fltNum = currentBooking.flight_callsign.replace(/^EHZ/, "");
+      const cleanRoute = sanitizeRouteForSimBrief(currentBooking.route);
       const params = new URLSearchParams({
         airline: "EHZ",
         fltnum: fltNum,
         orig: currentBooking.departure,
         dest: currentBooking.arrival,
-        type: currentBooking.aircraft,
-        route: currentBooking.route || ""
+        type: currentBooking.aircraft
       });
+      if (cleanRoute) {
+        params.set("route", cleanRoute);
+      }
       window.open(`https://dispatch.simbrief.com/options/custom?${params.toString()}`, "_blank");
     }
 
